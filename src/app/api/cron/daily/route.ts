@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { env } from "@/lib/env";
+import { pruneRateLimits } from "@/lib/rate-limit";
 import { safeEqual } from "@/lib/ids";
 import { enforceRetention, expireUnclaimed, pruneAuth, retryStuckAnswers, sendDigests, sendPostWedding } from "@/lib/jobs";
 
@@ -27,5 +28,6 @@ export async function GET(req: Request) {
   await run("expireUnclaimed", expireUnclaimed);
   await run("retention", enforceRetention);
   await run("pruneAuth", pruneAuth);
+  await run("pruneRateLimits", () => pruneRateLimits());
   return NextResponse.json(results);
 }

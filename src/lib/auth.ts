@@ -7,9 +7,12 @@ import { randomId, sha256, safeEqual } from "./ids";
 import { sendEmail } from "./email/send";
 import { magicLinkEmail } from "./email/templates";
 
-const SESSION_COOKIE = "whi_session";
+// In production the __Host- prefix makes the browser refuse these cookies unless they're
+// Secure, host-only and site-wide, so a subdomain can never set or overwrite them.
+const COOKIE_PREFIX = env.isProd ? "__Host-" : "";
+const SESSION_COOKIE = `${COOKIE_PREFIX}whi_session`;
 const SESSION_DAYS = 60;
-const CREATOR_COOKIE_PREFIX = "whi_creator_";
+const CREATOR_COOKIE_PREFIX = `${COOKIE_PREFIX}whi_creator_`;
 
 /**
  * Organisers sign in with a magic link; there are no passwords. Sessions are
@@ -93,7 +96,13 @@ export async function redeemMagicLink(token: string): Promise<{ userId: string; 
     where: and(eq(schema.magicLinks.tokenHash, sha256(token)), isNull(schema.magicLinks.usedAt), gt(schema.magicLinks.expiresAt, new Date())),
   });
   if (!link) return null;
-  await db.update(schema.magicLinks).set({ usedAt: new Date() }).where(eq(schema.magicLinks.tokenHash, link.tokenHash));
+  // Claim the link atomically so two simultaneous clicks can't both sign in.
+  const won = await db
+    .update(schema.magicLinks)
+    .set({ usedAt: new Date() })
+    .where(and(eq(schema.magicLinks.tokenHash, link.tokenHash), isNull(schema.magicLinks.usedAt)))
+    .returning({ tokenHash: schema.magicLinks.tokenHash });
+  if (won.length === 0) return null;
   const user = await findOrCreateUser(link.email);
   // Projects claimed with this email become this account's once the email is proven.
   await db

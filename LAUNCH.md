@@ -35,6 +35,28 @@ On start, production logs `[config] Missing production settings: …` if anythin
 - [ ] Set up error monitoring (Sentry or Vercel's) so failed drafts and transcriptions are visible.
 - [ ] Back up the database (Supabase point-in-time recovery).
 
+## Security
+
+A full sweep was done before launch. What's in place:
+
+- **Access:** every organiser page, API route and server action checks the signed-in account or the creator cookie for that one project. Other people's projects return 404, not 403, so ids can't be probed. Contributors can only touch their own unsent contribution, by an unguessable id. Keepsake links are 24 random characters.
+- **Sign-in:** magic links are single use (claimed atomically), expire after an hour, are stored hashed, land on a button so email scanners can't use them up, and only redirect within the site. Sessions are random tokens stored hashed, in `__Host-` cookies that are HttpOnly, Secure and SameSite=Lax, which also blocks cross-site form posts.
+- **Payments:** only Stripe's signed webhook, or a direct lookup with Stripe on return, unlocks anything. The simulated checkout and `/dev/*` pages are off in production.
+- **Abuse:** per-IP rate limits on every public write (see debt item 3), at most 40 new versions of a draft per project per day, audio checked by size, type and file signature, every text field length-limited.
+- **Data:** audio lives in a private bucket and is never served to browsers. Row-level security is on for every table, so Supabase's public API can't read them. Contributor emails and old data are deleted on the schedule in `/privacy`.
+- **Browser:** a strict Content Security Policy (own origin only, no framing), HSTS, nosniff, DENY framing, a same-origin opener policy, and a Permissions-Policy that allows the microphone only on our own pages.
+- **Model input:** stories are treated as material, not instructions, in every prompt, and the organiser always reviews the draft before anyone hears it.
+- **Dependencies:** `npm audit` shows no known vulnerabilities in production packages. Turn on Dependabot alerts in GitHub to keep it that way.
+
+Still worth doing:
+
+- [ ] Turn on Vercel's bot protection or firewall rules for `/p/*` and `/api/c/*` if you see spam.
+- [ ] Add error monitoring (Sentry or Vercel), with emails and story text scrubbed from reports.
+- [ ] Turn on GitHub secret scanning and Dependabot, and two-factor login on GitHub, Vercel, Stripe, Supabase and Resend.
+- [ ] Set `ADMIN_EMAILS`. Without it, nobody can open `/admin` in production.
+- [ ] Have someone outside the project try to break it before a big launch push.
+- [ ] The CSP allows inline scripts, because Next.js needs them without a nonce setup. Moving to nonces would tighten it further, at the cost of static rendering.
+
 ## 3. Decisions we made that differ from the brief
 
 - **Auth is our own magic link, not Supabase Auth.** It's about a hundred lines (`src/lib/auth.ts`), works offline in development and doesn't tie login to the database host. Sessions are random tokens stored hashed. Magic links land on a page with a button, so email scanners that pre-open links can't use them up. Typing an email to save a project does **not** sign that browser in as that email; you have to click the link, which stops anyone claiming another person's account.

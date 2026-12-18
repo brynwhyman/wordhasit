@@ -1,6 +1,6 @@
 import "server-only";
 import { headers } from "next/headers";
-import { sql } from "drizzle-orm";
+import { lt, sql } from "drizzle-orm";
 import { getDb, schema } from "./db";
 import { sha256 } from "./ids";
 
@@ -16,8 +16,12 @@ export async function clientKey(): Promise<string> {
  * call, so it works across serverless instances without Redis.
  */
 export async function allow(action: string, limit: number, windowSeconds: number): Promise<boolean> {
+  return allowKey(`${action}:${await clientKey()}`, limit, windowSeconds);
+}
+
+/** The same limit on any key, such as a project id. */
+export async function allowKey(key: string, limit: number, windowSeconds: number): Promise<boolean> {
   const db = await getDb();
-  const key = `${action}:${await clientKey()}`;
   const now = new Date();
   const windowStart = new Date(Math.floor(now.getTime() / (windowSeconds * 1000)) * windowSeconds * 1000);
   const [row] = await db
@@ -32,4 +36,10 @@ export async function allow(action: string, limit: number, windowSeconds: number
     })
     .returning({ count: schema.rateLimits.count });
   return (row?.count ?? 1) <= limit;
+}
+
+/** Clear finished windows so the table stays small. Called from the daily cron. */
+export async function pruneRateLimits(olderThan = new Date(Date.now() - 2 * 86_400_000)) {
+  const db = await getDb();
+  await db.delete(schema.rateLimits).where(lt(schema.rateLimits.windowStart, olderThan));
 }

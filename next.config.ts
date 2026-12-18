@@ -12,10 +12,29 @@ const nextConfig: NextConfig = {
   },
   poweredByHeader: false,
   async headers() {
+    const dev = process.env.NODE_ENV !== "production";
+    // Next.js inlines small bootstrap scripts, so scripts need 'unsafe-inline' without a nonce setup.
+    // Everything else is locked to our own origin; Stripe is a redirect, not an embed.
+    const csp = [
+      "default-src 'self'",
+      `script-src 'self' 'unsafe-inline'${dev ? " 'unsafe-eval'" : ""}`,
+      "style-src 'self' 'unsafe-inline'",
+      "img-src 'self' data: blob:",
+      "font-src 'self'",
+      `connect-src 'self'${dev ? " ws:" : ""}`,
+      "media-src 'self' blob:",
+      "object-src 'none'",
+      "base-uri 'self'",
+      "form-action 'self' https://checkout.stripe.com",
+      "frame-ancestors 'none'",
+      ...(dev ? [] : ["upgrade-insecure-requests"]),
+    ].join("; ");
     const security = [
+      { key: "Content-Security-Policy", value: csp },
+      { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
       { key: "X-Content-Type-Options", value: "nosniff" },
       { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-      { key: "X-Frame-Options", value: "SAMEORIGIN" },
+      { key: "X-Frame-Options", value: "DENY" },
       { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
       // The microphone is only for the contributor page.
       { key: "Permissions-Policy", value: "camera=(), geolocation=(), microphone=(self)" },

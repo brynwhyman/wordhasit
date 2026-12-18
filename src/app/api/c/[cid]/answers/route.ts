@@ -9,6 +9,21 @@ import { audioKey, storage } from "@/lib/storage";
 
 export const maxDuration = 120;
 
+const AUDIO_TYPES = new Set(["audio/webm", "audio/mp4", "audio/x-m4a", "audio/aac", "audio/ogg", "audio/mpeg", "audio/wav"]);
+/** Check the file's own signature rather than trusting the type the browser sent. */
+function looksLikeAudio(b: Buffer): boolean {
+  if (b.length < 12) return false;
+  const ascii = (start: number, end: number) => b.toString("latin1", start, end);
+  return (
+    (b[0] === 0x1a && b[1] === 0x45 && b[2] === 0xdf && b[3] === 0xa3) || // WebM / Matroska
+    ascii(4, 8) === "ftyp" || // MP4 / M4A
+    ascii(0, 4) === "OggS" ||
+    ascii(0, 4) === "RIFF" || // WAV
+    ascii(0, 3) === "ID3" ||
+    (b[0] === 0xff && (b[1] & 0xe0) === 0xe0) // MPEG or ADTS AAC frame
+  );
+}
+
 const MAX_BYTES = 4 * 1024 * 1024; // under Vercel's 4.5 MB request limit; a 4-minute answer at 32 kbps is about 1 MB
 
 /** Upload one spoken answer the moment the contributor taps done. Re-recording replaces the previous take. */
@@ -28,8 +43,11 @@ export async function POST(req: Request, ctx: RouteContext<"/api/c/[cid]/answers
   if (!question || !(audio instanceof Blob)) return NextResponse.json({ error: "bad request" }, { status: 400 });
   if (audio.size === 0 || audio.size > MAX_BYTES) return NextResponse.json({ error: "That recording is too long or empty." }, { status: 413 });
 
-  const mime = (audio.type || "audio/webm").slice(0, 80);
+  // Only audio from the browser's recorder. The type is the browser's claim, so we keep just the base type.
+  const mime = (audio.type || "audio/webm").split(";")[0].trim().toLowerCase();
+  if (!AUDIO_TYPES.has(mime)) return NextResponse.json({ error: "That recording format isn't supported." }, { status: 415 });
   const body = Buffer.from(await audio.arrayBuffer());
+  if (!looksLikeAudio(body)) return NextResponse.json({ error: "That recording format isn't supported." }, { status: 415 });
 
   // Replace any earlier take for this question.
   const old = await db.query.answers.findMany({
