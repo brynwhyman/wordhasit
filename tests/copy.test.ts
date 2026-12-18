@@ -9,9 +9,9 @@ describe("copy", () => {
     expect(possessive("James")).toBe("James'");
   });
   it("writes the group message with the link", () => {
-    const m = inviteMessage({ role: "maid-of-honour", honoree: "Priya", link: "wordhasit.com/p/priya-abc" });
+    const m = inviteMessage({ role: "maid-of-honour", honoree: "Priya", link: "wordhasit.app/p/priya-abc" });
     expect(m).toContain("maid of honour speech for Priya");
-    expect(m).toContain("wordhasit.com/p/priya-abc");
+    expect(m).toContain("wordhasit.app/p/priya-abc");
     expect(m).not.toMatch(/\bmate\b|\bpub\b|\bpint/i);
   });
   it("asks three questions using names, not pronouns", () => {
@@ -55,7 +55,7 @@ describe("dates", () => {
 import { parseSender } from "../src/lib/email/send";
 describe("parseSender", () => {
   it("splits a display name and address", () => {
-    expect(parseSender("Word Has It <hello@wordhasit.com>")).toEqual({ name: "Word Has It", email: "hello@wordhasit.com" });
+    expect(parseSender("Word Has It <hello@wordhasit.app>")).toEqual({ name: "Word Has It", email: "hello@wordhasit.app" });
     expect(parseSender('"Word Has It" <hi@x.com>')).toEqual({ name: "Word Has It", email: "hi@x.com" });
     expect(parseSender("hi@x.com")).toEqual({ email: "hi@x.com" });
   });

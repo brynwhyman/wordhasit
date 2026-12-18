@@ -38,7 +38,7 @@ export const env = {
   allowFakePayments: read("ALLOW_FAKE_PAYMENTS") === "true" || process.env.NODE_ENV !== "production",
 
   brevoApiKey: read("BREVO_API_KEY"),
-  emailFrom: read("EMAIL_FROM") ?? "Word Has It <hello@wordhasit.com>",
+  emailFrom: read("EMAIL_FROM") ?? "Word Has It <hello@wordhasit.app>",
 
   llmProvider: read("LLM_PROVIDER"), // "anthropic" | "claude-cli"
   anthropicApiKey: read("ANTHROPIC_API_KEY"),

@@ -6,7 +6,7 @@ Everything in v1 works locally without any keys. This is what's needed to put it
 
 | Service | What to do | Env vars |
 | --- | --- | --- |
-| Domain | Decide the domain. The code assumes `wordhasit.com` in the from-address, contact email and share links (`shortLink` prints the host). | `APP_URL`, `NEXT_PUBLIC_APP_URL`, `NEXT_PUBLIC_CONTACT_EMAIL` |
+| Domain | Decide the domain. The site runs on `wordhasit.app` (wordhasit.com is taken). The code uses it in the from-address, contact email and share links (`shortLink` prints the host). | `APP_URL`, `NEXT_PUBLIC_APP_URL`, `NEXT_PUBLIC_CONTACT_EMAIL` |
 | Vercel | Import the repo. Framework preset Next.js. Set all env vars below for Production. Use the Pro plan: drafting needs functions that run up to 300 seconds. | |
 | Database | In the Vercel project, go to Storage, add **Neon** (Postgres) from the Marketplace and pick the region nearest your Vercel functions. It sets `DATABASE_URL` (pooled) for you. Billing goes through Vercel. | `DATABASE_URL` |
 | Audio storage | In the Vercel project, go to Storage, create a **Blob** store with **private** access and connect it to the project. It sets `BLOB_STORE_ID` (newer stores, signed in through Vercel) or `BLOB_READ_WRITE_TOKEN` (older stores) for you. | `BLOB_STORE_ID` or `BLOB_READ_WRITE_TOKEN` |
@@ -31,7 +31,7 @@ On start, production logs `[config] Missing production settings: …` if anythin
 - [ ] Have a lawyer read `/privacy` and `/terms`. They're written plainly and honestly, but not by a lawyer. Name the legal entity in both.
 - [ ] Check the AI and speech-to-text providers' data terms match what `/privacy` promises (no training on our data). Turn on zero data retention with Deepgram if available on your plan.
 - [ ] Per-IP rate limits are built in (see debt item 3). If you see abuse anyway, add Vercel Firewall or bot protection in front of `/p/*` and `/api/c/*`.
-- [ ] Pick and register the domain, then set `NEXT_PUBLIC_SITE_URL`, verify it in Brevo, and point Stripe's webhook at it. Nothing in the code hard-codes wordhasit.com except the default contact address in `src/lib/site.ts`.
+- [x] Domain: wordhasit.app is registered, verified in Brevo and used for the Stripe webhook.
 - [ ] Submit `/sitemap.xml` in Google Search Console and Bing Webmaster Tools once the domain is live.
 - [ ] Set up error monitoring (Sentry or Vercel's) so failed drafts and transcriptions are visible.
 - [ ] Check the database's restore window in Neon (point-in-time restore is included; the free plan keeps a shorter history) and do one practice restore to a branch.

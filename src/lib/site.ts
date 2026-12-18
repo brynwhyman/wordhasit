@@ -9,5 +9,5 @@ export function siteHost(): string {
 
 /** Where people write to us, including deletion requests. */
 export function contactEmail(): string {
-  return process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? "hello@wordhasit.com";
+  return process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? "hello@wordhasit.app";
 }
