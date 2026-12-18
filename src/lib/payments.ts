@@ -28,13 +28,18 @@ export function paymentsMode(): "stripe" | "simulated" | "off" {
  * In development without a key it records a pending payment and returns a
  * local page that simulates the webhook, so the full flow can be exercised.
  */
-export async function createCheckout(opts: { projectId: string; product: Product; customerEmail?: string | null; honoree: string }): Promise<string> {
+/** Stripe returns a client secret for the embedded form; the local simulated checkout returns a page to go to. */
+export type CheckoutStart = { clientSecret: string } | { url: string };
+
+export async function createCheckout(opts: { projectId: string; product: Product; customerEmail?: string | null; honoree: string }): Promise<CheckoutStart> {
   const db = await getDb();
   const price = PRICES[opts.product];
   const back = opts.product === "speech" ? `/projects/${opts.projectId}/draft` : `/projects/${opts.projectId}/keepsake`;
   const s = stripeClient();
   if (s) {
     const session = await s.checkout.sessions.create({
+      ui_mode: "form",
+      integration_identifier: "custom_embedded_web_0001",
       mode: "payment",
       customer_email: opts.customerEmail ?? undefined,
       line_items: [
@@ -53,17 +58,19 @@ export async function createCheckout(opts: { projectId: string; product: Product
       metadata: { projectId: opts.projectId, product: opts.product },
       // Referral and launch codes are created in the Stripe dashboard; this just shows the box.
       allow_promotion_codes: true,
-      ...(env.stripeAutomaticTax ? { automatic_tax: { enabled: true }, billing_address_collection: "required" as const } : {}),
-      success_url: `${env.appUrl}${back}?paid=1&session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${env.appUrl}${opts.product === "speech" ? `/projects/${opts.projectId}/write` : back}?cancelled=1`,
+      billing_address_collection: "auto",
+      phone_number_collection: { enabled: false },
+      automatic_tax: { enabled: false },
+      submit_type: "auto",
+      return_url: `${env.appUrl}${back}?paid=1&session_id={CHECKOUT_SESSION_ID}`,
     });
     await db.insert(schema.payments).values({ projectId: opts.projectId, stripeSessionId: session.id, product: opts.product, amountCents: price.cents, status: "pending" });
-    return session.url!;
+    return { clientSecret: session.client_secret! };
   }
   if (paymentsMode() === "off") throw new Error("Payments are not configured.");
   const fakeId = `sim_${randomId(16)}`;
   await db.insert(schema.payments).values({ projectId: opts.projectId, stripeSessionId: fakeId, product: opts.product, amountCents: price.cents, status: "pending" });
-  return `/dev/checkout/${fakeId}`;
+  return { url: `/dev/checkout/${fakeId}` };
 }
 
 /** Called from the Stripe webhook (or the simulated checkout). Idempotent, and safe if Stripe retries at the same moment. */

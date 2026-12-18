@@ -14,7 +14,7 @@ import { daysUntil, isLate } from "@/lib/dates";
 import { TooManyLinks, redeemMagicLink, safeRedirect, sendMagicLink, signOut, startSession } from "@/lib/auth";
 import { sendEmail } from "@/lib/email/send";
 import { projectSavedEmail } from "@/lib/email/templates";
-import { createCheckout, paymentsMode } from "@/lib/payments";
+import { createCheckout, paymentsMode, type CheckoutStart } from "@/lib/payments";
 import type { ProjectSource, Tone } from "@/lib/db/schema";
 
 const dateSchema = z
@@ -171,7 +171,7 @@ const VoiceSchema = z.object({
 });
 
 /** Save the three voice answers, then either go straight to the draft (paid/comped) or to checkout. */
-export async function saveVoiceAndContinueAction(input: z.input<typeof VoiceSchema>): Promise<{ ok: false; error: string } | { ok: true; url: string }> {
+export async function saveVoiceAndContinueAction(input: z.input<typeof VoiceSchema>): Promise<{ ok: false; error: string } | ({ ok: true } & CheckoutStart)> {
   const parsed = VoiceSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: "Pick a length and a mix." };
   const access = await organiserAccess(parsed.data.projectId);
@@ -193,17 +193,15 @@ export async function saveVoiceAndContinueAction(input: z.input<typeof VoiceSche
     .where(eq(schema.projects.id, project.id));
   if (isUnlocked(project)) return { ok: true, url: `/projects/${project.id}/draft` };
   if (paymentsMode() === "off") return { ok: false, error: "Payments aren't switched on yet. Please try again soon." };
-  const url = await createCheckout({ projectId: project.id, product: "speech", customerEmail: project.organiserEmail, honoree: project.honoreeName });
-  return { ok: true, url };
+  return { ok: true, ...(await createCheckout({ projectId: project.id, product: "speech", customerEmail: project.organiserEmail, honoree: project.honoreeName })) };
 }
 
-export async function buyKeepsakeAction(projectId: string): Promise<{ ok: false; error: string } | { ok: true; url: string }> {
+export async function buyKeepsakeAction(projectId: string): Promise<{ ok: false; error: string } | ({ ok: true } & CheckoutStart)> {
   const access = await organiserAccess(projectId);
   if (!access) return { ok: false, error: "Not found." };
   if (access.project.keepsakePaidAt) return { ok: true, url: `/projects/${projectId}/keepsake` };
   if (paymentsMode() === "off") return { ok: false, error: "Payments aren't switched on yet." };
-  const url = await createCheckout({ projectId, product: "keepsake", customerEmail: access.project.organiserEmail, honoree: access.project.honoreeName });
-  return { ok: true, url };
+  return { ok: true, ...(await createCheckout({ projectId, product: "keepsake", customerEmail: access.project.organiserEmail, honoree: access.project.honoreeName })) };
 }
 
 export async function deleteProjectAction(projectId: string, confirmName: string) {

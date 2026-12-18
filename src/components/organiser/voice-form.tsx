@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { saveVoiceAndContinueAction } from "@/app/actions/organiser";
 import { LENGTHS, TONES, targetWords } from "@/lib/copy";
+import { StripeCheckoutForm } from "./await-payment";
 
 export function VoiceForm(props: {
   projectId: string;
@@ -19,6 +20,16 @@ export function VoiceForm(props: {
   const [credit, setCredit] = useState(props.creditContributors);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
+  const [clientSecret, setClientSecret] = useState<string | null>(null);
+
+  if (clientSecret) {
+    return (
+      <div className="stack">
+        <h2 className="h3">Pay {props.price} to unlock your draft.</h2>
+        <StripeCheckoutForm clientSecret={clientSecret} />
+      </div>
+    );
+  }
 
   return (
     <form
@@ -29,6 +40,7 @@ export function VoiceForm(props: {
         start(async () => {
           const res = await saveVoiceAndContinueAction({ projectId: props.projectId, lengthMinutes: length, tone, voiceSample: sample, creditContributors: credit });
           if (!res.ok) return setError(res.error);
+          if ("clientSecret" in res) return setClientSecret(res.clientSecret);
           window.location.assign(res.url);
         });
       }}

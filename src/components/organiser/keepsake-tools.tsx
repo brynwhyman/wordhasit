@@ -3,10 +3,13 @@
 import { useState, useTransition } from "react";
 import { buyKeepsakeAction } from "@/app/actions/organiser";
 import { useToast } from "../toast";
+import { StripeCheckoutForm } from "./await-payment";
 
 export function BuyKeepsake({ projectId, label }: { projectId: string; label: string }) {
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
+  const [clientSecret, setClientSecret] = useState<string | null>(null);
+  if (clientSecret) return <StripeCheckoutForm clientSecret={clientSecret} />;
   return (
     <div className="stack-sm">
       <button
@@ -17,6 +20,7 @@ export function BuyKeepsake({ projectId, label }: { projectId: string; label: st
           start(async () => {
             const res = await buyKeepsakeAction(projectId);
             if (!res.ok) return setError(res.error);
+            if ("clientSecret" in res) return setClientSecret(res.clientSecret);
             window.location.assign(res.url);
           })
         }
