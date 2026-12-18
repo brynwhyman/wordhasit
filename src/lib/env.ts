@@ -7,9 +7,11 @@ import "server-only";
  * simulated checkout). In production, `assertProductionConfig` refuses to
  * run with fallbacks that would lose data or money.
  */
+/** A value that is empty, or still a "<placeholder>" from the setup notes, counts as unset. */
 function read(name: string): string | undefined {
-  const v = process.env[name];
-  return v && v.trim() !== "" ? v.trim() : undefined;
+  const v = process.env[name]?.trim();
+  if (!v || v.startsWith("<")) return undefined;
+  return v;
 }
 
 export const env = {
@@ -21,7 +23,7 @@ export const env = {
     .filter(Boolean),
   cronSecret: read("CRON_SECRET"),
 
-  databaseUrl: read("DATABASE_URL"),
+  databaseUrl: read("DATABASE_URL") ?? read("POSTGRES_URL"),
   pgliteDir: read("PGLITE_DIR") ?? ".data/pglite",
 
   // Set automatically when a Blob store is connected to the Vercel project.

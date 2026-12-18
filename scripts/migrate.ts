@@ -9,9 +9,10 @@ import { migrate } from "drizzle-orm/postgres-js/migrator";
 
 async function main() {
   // Neon's direct connection is better for migrations than the pooled one.
-  const url = process.env.DATABASE_URL_UNPOOLED ?? process.env.DATABASE_URL;
+  const url = process.env.DATABASE_URL_UNPOOLED ?? process.env.DATABASE_URL ?? process.env.POSTGRES_URL;
   if (!url) {
-    if (process.argv.includes("--if-configured")) {
+    // On Vercel a missing database is a mistake, so fail the deploy rather than ship a broken site.
+    if (process.argv.includes("--if-configured") && !process.env.VERCEL) {
       console.log("No DATABASE_URL, so skipping migrations");
       return;
     }

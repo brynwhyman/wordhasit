@@ -21,6 +21,8 @@ async function connect(): Promise<DB> {
     const client = postgres(env.databaseUrl, { prepare: false, max: 5 });
     return drizzle(client, { schema });
   }
+  // On Vercel the filesystem is read-only, so the embedded database can't work there.
+  if (process.env.VERCEL) throw new Error("No database is configured. Connect Neon to the Vercel project and redeploy.");
   // Local development: embedded Postgres, no setup needed.
   const { PGlite } = await import("@electric-sql/pglite");
   const { drizzle } = await import("drizzle-orm/pglite");
