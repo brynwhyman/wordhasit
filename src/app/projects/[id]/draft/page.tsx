@@ -1,3 +1,4 @@
+import { confirmCheckout } from "@/lib/payments";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -15,6 +16,9 @@ export default async function DraftPage({ params, searchParams }: PageProps<"/pr
   const { id } = await params;
   const sp = await searchParams;
   const { project } = await requireOrganiser(id, `/projects/${id}/draft`);
+  if (!isUnlocked(project) && typeof sp.session_id === "string" && (await confirmCheckout(sp.session_id, project.id))) {
+    redirect(`/projects/${project.id}/draft`);
+  }
   if (!isUnlocked(project)) {
     if (sp.paid) {
       return (

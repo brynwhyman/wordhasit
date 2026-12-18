@@ -71,7 +71,7 @@ export function VoiceForm(props: {
       <button type="submit" className="btn" disabled={pending}>
         {pending ? "One moment…" : props.unlocked ? "Write my speech" : `Unlock the draft for ${props.price}`}
       </button>
-      {!props.unlocked ? <p className="small soft">It&apos;s a one-off payment with no subscription, and if checkout fails your stories stay right here.</p> : null}
+      {!props.unlocked ? <p className="small soft">It&apos;s a one-off payment with no subscription. If it doesn&apos;t work out for you, email us within 14 days and we&apos;ll refund you.</p> : null}
     </form>
   );
 }

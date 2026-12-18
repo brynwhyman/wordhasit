@@ -12,7 +12,7 @@ Everything in v1 works locally without any keys. This is what's needed to put it
 | Database | Run `npm run db:migrate` with `DATABASE_URL` set, before the first deploy and after every schema change. | |
 | Anthropic | Create an API key. Drafting uses `claude-opus-5-5` with server-side refusal fallbacks switched on, so if the model declines a request it's retried on a fallback model automatically. | `ANTHROPIC_API_KEY` |
 | Deepgram | Create an API key (nova-3 model). Without it, contributors who talk are asked to type instead. | `DEEPGRAM_API_KEY` |
-| Stripe | Create a webhook endpoint at `https://<domain>/api/stripe/webhook` listening for `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed` and `checkout.session.expired`. Prices are set in code (`PRICES` in `src/lib/copy.ts`), so no Stripe products are needed. | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` |
+| Stripe | Create a webhook endpoint at `https://<domain>/api/stripe/webhook` listening for `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `checkout.session.expired` and `charge.refunded`. In Stripe settings, turn on customer receipt emails, set the support email and statement descriptor (WORDHASIT), and consider Adaptive Pricing so overseas buyers see their own currency. Promotion codes you create in Stripe work at checkout straight away, which covers referral and launch codes. If you're registered for VAT or sales tax, set up Stripe Tax and set `STRIPE_AUTOMATIC_TAX=true`. Prices are set in code (`PRICES` in `src/lib/copy.ts`), so no Stripe products are needed. | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` |
 | Resend | Verify the sending domain (SPF, DKIM). | `RESEND_API_KEY`, `EMAIL_FROM` |
 | Cron | `vercel.json` runs `/api/cron/daily` at 17:00 UTC. Set a random `CRON_SECRET`; Vercel sends it automatically. | `CRON_SECRET` |
 | Admin | Your email address(es). | `ADMIN_EMAILS` |
@@ -23,7 +23,8 @@ On start, production logs `[config] Missing production settings: …` if anythin
 ## 2. Before the first real user
 
 - [ ] Run `npm run eval:drafts` against the API key (10 runs) and read the drafts, not just the pass/fail.
-- [ ] Do a real payment end to end in Stripe test mode, then one in live mode and refund it.
+- [ ] Do a real payment end to end in Stripe test mode (card 4242 4242 4242 4242, and 4000 0025 0000 3155 for 3-D Secure), including paying before saving the project to an email, then one in live mode and refund it. Use `stripe listen --forward-to localhost:3000/api/stripe/webhook` locally.
+- [ ] Talk to an accountant about VAT and US sales tax before selling widely. Digital products are taxed where the buyer lives once you pass each country's threshold.
 - [ ] Record three answers on an iPhone (Safari, opened from iMessage) and an Android phone (Chrome, opened from WhatsApp), on mobile data. Check the share card unfurls in both apps.
 - [ ] Send a magic link to Gmail and Outlook and check it lands in the inbox, not spam.
 - [ ] Have a lawyer read `/privacy` and `/terms`. They're written plainly and honestly, but not by a lawyer. Name the legal entity in both.

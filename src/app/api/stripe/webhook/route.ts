@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import type Stripe from "stripe";
 import { env } from "@/lib/env";
-import { markFailed, markPaid, stripeClient } from "@/lib/payments";
+import { markFailed, markPaid, markRefunded, stripeClient } from "@/lib/payments";
 
 export const dynamic = "force-dynamic";
 
@@ -24,12 +24,17 @@ export async function POST(req: Request) {
     case "checkout.session.completed":
     case "checkout.session.async_payment_succeeded": {
       const session = event.data.object as Stripe.Checkout.Session;
-      if (session.payment_status === "paid") await markPaid(session.id);
+      if (session.payment_status === "paid") await markPaid(session.id, session.customer_details?.email ?? null);
       break;
     }
     case "checkout.session.async_payment_failed":
       await markFailed((event.data.object as Stripe.Checkout.Session).id, "failed");
       break;
+    case "charge.refunded": {
+      const charge = event.data.object as Stripe.Charge;
+      if (charge.refunded && typeof charge.payment_intent === "string") await markRefunded(charge.payment_intent);
+      break;
+    }
     case "checkout.session.expired":
       await markFailed((event.data.object as Stripe.Checkout.Session).id, "expired");
       break;

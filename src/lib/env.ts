@@ -31,6 +31,7 @@ export const env = {
 
   stripeSecretKey: read("STRIPE_SECRET_KEY"),
   stripeWebhookSecret: read("STRIPE_WEBHOOK_SECRET"),
+  stripeAutomaticTax: read("STRIPE_AUTOMATIC_TAX") === "true",
   allowFakePayments: read("ALLOW_FAKE_PAYMENTS") === "true" || process.env.NODE_ENV !== "production",
 
   resendApiKey: read("RESEND_API_KEY"),

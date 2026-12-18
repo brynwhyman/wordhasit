@@ -1,3 +1,5 @@
+import { confirmCheckout } from "@/lib/payments";
+import { redirect } from "next/navigation";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { requireOrganiser } from "@/lib/organiser-page";
@@ -19,6 +21,9 @@ export default async function KeepsakePage({ params, searchParams }: PageProps<"
   const { stories, people } = await keepsakeStories(project);
   const h = project.honoreeName;
 
+  if (!project.keepsakePaidAt && typeof sp.session_id === "string" && (await confirmCheckout(sp.session_id, project.id))) {
+    redirect(`/projects/${project.id}/keepsake`);
+  }
   if (!project.keepsakePaidAt && sp.paid) {
     return (
       <PageShell footer={false}>

@@ -20,7 +20,7 @@ export function AwaitPayment() {
       <h1 className="display h1">Thanks, we&apos;re just confirming that.</h1>
       <p>
         {tries > 40
-          ? "This is taking longer than it should. Your stories are safe. Refresh in a minute, or reply to the receipt email and we'll sort it out."
+          ? "This is taking longer than it should. Your stories are safe. Refresh in a minute, and if it still hasn't worked, email us and we'll sort it out straight away."
           : "As soon as the payment goes through, we'll start writing. It only takes a few seconds."}
       </p>
     </div>

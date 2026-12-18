@@ -149,7 +149,7 @@ export const payments = pgTable("payments", {
   product: text("product").$type<"speech" | "keepsake">().notNull(),
   amountCents: integer("amount_cents").notNull(),
   currency: text("currency").notNull().default("usd"),
-  status: text("status").$type<"pending" | "paid" | "failed" | "expired">().notNull(),
+  status: text("status").$type<"pending" | "paid" | "failed" | "expired" | "refunded">().notNull(),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 }, (t) => [uniqueIndex("payments_session_idx").on(t.stripeSessionId)]);
 

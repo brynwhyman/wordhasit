@@ -41,7 +41,14 @@ export async function sendDigests(now = new Date()) {
 export async function expireUnclaimed(now = new Date()) {
   const db = await getDb();
   const cutoff = new Date(now.getTime() - (UNCLAIMED_DAYS + 1) * DAY);
-  const rows = await db.query.projects.findMany({ where: and(isNull(schema.projects.claimedAt), lt(schema.projects.createdAt, cutoff)), columns: { id: true } });
+  const rows = await db.query.projects.findMany({ where: and(
+      isNull(schema.projects.claimedAt),
+      lt(schema.projects.createdAt, cutoff),
+      // Never clear away anything someone has paid for or been given.
+      isNull(schema.projects.paidAt),
+      isNull(schema.projects.keepsakePaidAt),
+      eq(schema.projects.comped, false),
+    ), columns: { id: true } });
   for (const r of rows) await deleteProject(r.id);
   return rows.length;
 }
