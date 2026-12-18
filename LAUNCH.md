@@ -9,7 +9,7 @@ Everything in v1 works locally without any keys. This is what's needed to put it
 | Domain | Decide the domain. The code assumes `wordhasit.com` in the from-address, contact email and share links (`shortLink` prints the host). | `APP_URL`, `NEXT_PUBLIC_APP_URL`, `NEXT_PUBLIC_CONTACT_EMAIL` |
 | Vercel | Import the repo. Framework preset Next.js. Set all env vars below for Production. Use the Pro plan: drafting needs functions that run up to 300 seconds. | |
 | Database | In the Vercel project, go to Storage, add **Neon** (Postgres) from the Marketplace and pick the region nearest your Vercel functions. It sets `DATABASE_URL` (pooled) for you. Billing goes through Vercel. | `DATABASE_URL` |
-| Audio storage | In the Vercel project, go to Storage, create a **Blob** store with **private** access and connect it to the project. It sets `BLOB_READ_WRITE_TOKEN` for you. | `BLOB_READ_WRITE_TOKEN` |
+| Audio storage | In the Vercel project, go to Storage, create a **Blob** store with **private** access and connect it to the project. It sets `BLOB_STORE_ID` (newer stores, signed in through Vercel) or `BLOB_READ_WRITE_TOKEN` (older stores) for you. | `BLOB_STORE_ID` or `BLOB_READ_WRITE_TOKEN` |
 | Database | Nothing to run: every build applies new migrations first (`npm run build` runs `scripts/migrate.ts`). If a migration fails, the deploy fails and the previous version stays live. | |
 | Anthropic | Create an API key. Drafting uses `claude-opus-5-5` with server-side refusal fallbacks switched on, so if the model declines a request it's retried on a fallback model automatically. | `ANTHROPIC_API_KEY` |
 | Deepgram | Create an API key (nova-3 model). Without it, contributors who talk are asked to type instead. | `DEEPGRAM_API_KEY` |

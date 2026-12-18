@@ -41,7 +41,7 @@ class LocalStorage implements Storage {
   }
 }
 
-/** Vercel Blob, private store. Reads and writes need the store token, so nothing is reachable by URL. */
+/** Vercel Blob, private store. Reads and writes need the store's credentials, so nothing is reachable by URL. */
 class VercelBlobStorage implements Storage {
   async put(key: string, body: Buffer, contentType: string) {
     await put(key, body, { access: "private", contentType, addRandomSuffix: false, allowOverwrite: true });
@@ -64,7 +64,7 @@ class VercelBlobStorage implements Storage {
 let instance: Storage | null = null;
 export function storage(): Storage {
   instance ??=
-    env.blobToken ? new VercelBlobStorage() : new LocalStorage();
+    env.blobConfigured ? new VercelBlobStorage() : new LocalStorage();
   return instance;
 }
 
