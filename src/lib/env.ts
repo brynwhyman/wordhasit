@@ -24,9 +24,8 @@ export const env = {
   databaseUrl: read("DATABASE_URL"),
   pgliteDir: read("PGLITE_DIR") ?? ".data/pglite",
 
-  supabaseUrl: read("SUPABASE_URL"),
-  supabaseServiceKey: read("SUPABASE_SERVICE_ROLE_KEY"),
-  supabaseBucket: read("SUPABASE_AUDIO_BUCKET") ?? "audio",
+  // Set automatically when a Blob store is connected to the Vercel project.
+  blobToken: read("BLOB_READ_WRITE_TOKEN"),
   localStorageDir: read("LOCAL_STORAGE_DIR") ?? ".data/uploads",
 
   stripeSecretKey: read("STRIPE_SECRET_KEY"),
@@ -52,7 +51,7 @@ export function assertProductionConfig(): string[] {
   const missing: string[] = [];
   if (!env.isProd) return missing;
   if (!env.databaseUrl) missing.push("DATABASE_URL");
-  if (!env.supabaseUrl || !env.supabaseServiceKey) missing.push("SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY");
+  if (!env.blobToken) missing.push("BLOB_READ_WRITE_TOKEN");
   if (!env.brevoApiKey) missing.push("BREVO_API_KEY");
   if (!env.anthropicApiKey) missing.push("ANTHROPIC_API_KEY");
   if (!env.deepgramApiKey) missing.push("DEEPGRAM_API_KEY");

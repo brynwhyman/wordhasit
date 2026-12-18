@@ -8,7 +8,8 @@ Everything in v1 works locally without any keys. This is what's needed to put it
 | --- | --- | --- |
 | Domain | Decide the domain. The code assumes `wordhasit.com` in the from-address, contact email and share links (`shortLink` prints the host). | `APP_URL`, `NEXT_PUBLIC_APP_URL`, `NEXT_PUBLIC_CONTACT_EMAIL` |
 | Vercel | Import the repo. Framework preset Next.js. Set all env vars below for Production. Use the Pro plan: drafting needs functions that run up to 300 seconds. | |
-| Supabase | New project. Copy the pooled connection string (port 6543, transaction mode). Create a **private** storage bucket called `audio`. | `DATABASE_URL`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_AUDIO_BUCKET` |
+| Database | In the Vercel project, go to Storage, add **Neon** (Postgres) from the Marketplace and pick the region nearest your Vercel functions. It sets `DATABASE_URL` (pooled) for you. Billing goes through Vercel. | `DATABASE_URL` |
+| Audio storage | In the Vercel project, go to Storage, create a **Blob** store with **private** access and connect it to the project. It sets `BLOB_READ_WRITE_TOKEN` for you. | `BLOB_READ_WRITE_TOKEN` |
 | Database | Run `npm run db:migrate` with `DATABASE_URL` set, before the first deploy and after every schema change. | |
 | Anthropic | Create an API key. Drafting uses `claude-opus-5-5` with server-side refusal fallbacks switched on, so if the model declines a request it's retried on a fallback model automatically. | `ANTHROPIC_API_KEY` |
 | Deepgram | Create an API key (nova-3 model). Without it, contributors who talk are asked to type instead. | `DEEPGRAM_API_KEY` |
@@ -33,7 +34,7 @@ On start, production logs `[config] Missing production settings: …` if anythin
 - [ ] Pick and register the domain, then set `NEXT_PUBLIC_SITE_URL`, verify it in Brevo, and point Stripe's webhook at it. Nothing in the code hard-codes wordhasit.com except the default contact address in `src/lib/site.ts`.
 - [ ] Submit `/sitemap.xml` in Google Search Console and Bing Webmaster Tools once the domain is live.
 - [ ] Set up error monitoring (Sentry or Vercel's) so failed drafts and transcriptions are visible.
-- [ ] Back up the database (Supabase point-in-time recovery).
+- [ ] Check the database's restore window in Neon (point-in-time restore is included; the free plan keeps a shorter history) and do one practice restore to a branch.
 
 ## Security
 
@@ -43,7 +44,7 @@ A full sweep was done before launch. What's in place:
 - **Sign-in:** magic links are single use (claimed atomically), expire after an hour, are stored hashed, land on a button so email scanners can't use them up, and only redirect within the site. Sessions are random tokens stored hashed, in `__Host-` cookies that are HttpOnly, Secure and SameSite=Lax, which also blocks cross-site form posts.
 - **Payments:** only Stripe's signed webhook, or a direct lookup with Stripe on return, unlocks anything. The simulated checkout and `/dev/*` pages are off in production.
 - **Abuse:** per-IP rate limits on every public write (see debt item 3), at most 40 new versions of a draft per project per day, audio checked by size, type and file signature, every text field length-limited.
-- **Data:** audio lives in a private bucket and is never served to browsers. Row-level security is on for every table, so Supabase's public API can't read them. Contributor emails and old data are deleted on the schedule in `/privacy`.
+- **Data:** audio lives in a private Blob store and is never served to browsers. Row-level security is on for every table, so if Neon's optional Data API is ever switched on it can't read anything. Contributor emails and old data are deleted on the schedule in `/privacy`.
 - **Browser:** a strict Content Security Policy (own origin only, no framing), HSTS, nosniff, DENY framing, a same-origin opener policy, and a Permissions-Policy that allows the microphone only on our own pages.
 - **Model input:** stories are treated as material, not instructions, in every prompt, and the organiser always reviews the draft before anyone hears it.
 - **Dependencies:** `npm audit` shows no known vulnerabilities in production packages. Turn on Dependabot alerts in GitHub to keep it that way.
@@ -52,13 +53,14 @@ Still worth doing:
 
 - [ ] Turn on Vercel's bot protection or firewall rules for `/p/*` and `/api/c/*` if you see spam.
 - [ ] Add error monitoring (Sentry or Vercel), with emails and story text scrubbed from reports.
-- [ ] Turn on GitHub secret scanning and Dependabot, and two-factor login on GitHub, Vercel, Stripe, Supabase and Brevo.
+- [ ] Turn on GitHub secret scanning and Dependabot, and two-factor login on GitHub, Vercel, Stripe, Neon and Brevo.
 - [ ] Set `ADMIN_EMAILS`. Without it, nobody can open `/admin` in production.
 - [ ] Have someone outside the project try to break it before a big launch push.
 - [ ] The CSP allows inline scripts, because Next.js needs them without a nonce setup. Moving to nonces would tighten it further, at the cost of static rendering.
 
 ## 3. Decisions we made that differ from the brief
 
+- **Everything runs on Vercel, not Supabase.** The brief named Supabase; we use Neon Postgres and a private Blob store, both added and billed through Vercel, and Brevo for email.
 - **Auth is our own magic link, not Supabase Auth.** It's about a hundred lines (`src/lib/auth.ts`), works offline in development and doesn't tie login to the database host. Sessions are random tokens stored hashed. Magic links land on a page with a button, so email scanners that pre-open links can't use them up. Typing an email to save a project does **not** sign that browser in as that email; you have to click the link, which stops anyone claiming another person's account.
 - **The browser that creates a link keeps access to that one project** through a long-lived cookie, before and after saving with an email. That's what lets people try it without an account.
 - **Minimum stories to write from is 3**, or 2 for a late organiser. The brief only specified the late number.
@@ -73,7 +75,7 @@ Still worth doing:
 
 ## 4. Tech debt, most important first
 
-1. **Audio goes through our server.** Uploads are posted to `/api/c/[cid]/answers`, which is limited to 4 MB by Vercel's 4.5 MB request limit. Recordings are capped at 4 minutes at 32 kbps (about 1 MB) to fit. The better design is signed direct-to-storage uploads (Supabase `createSignedUploadUrl`), then a call to start processing.
+1. **Audio goes through our server.** Uploads are posted to `/api/c/[cid]/answers`, which is limited to 4 MB by Vercel's 4.5 MB request limit. Recordings are capped at 4 minutes at 32 kbps (about 1 MB) to fit. The better design is uploading straight from the browser to Blob (`@vercel/blob/client` with `handleUpload`), then a call to start processing.
 2. **Background work runs in `after()`**, inside the same function invocation. Transcription and drafting survive the response but not a crashed or timed-out function. The daily cron retries recordings stuck in processing, and a stale draft lock expires after 6 minutes so the organiser can retry. A real queue (Inngest, QStash or Vercel Queues) would make this sturdier and give retries with backoff.
 3. **Rate limits live in Postgres.** Per IP, per hour: 30 contribution starts, 60 audio uploads, 20 new links, 10 save-by-email claims, 10 sign-in requests, 300 analytics events (plus five sign-in links an hour per address). It's a fixed-window counter in the `rate_limits` table (`src/lib/rate-limit.ts`), so it costs one write per request and a burst at a window edge can reach double the limit. People behind one shared IP (an office, a university) share the limit. Move to Upstash or Vercel's firewall if traffic grows, and prune the table from the daily cron if it gets large.
 4. **Digest timing is one cron a day**, so "at most once a day" holds but the email arrives at 17:00 UTC whatever the organiser's time zone.

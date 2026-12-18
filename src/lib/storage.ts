@@ -1,11 +1,12 @@
 import "server-only";
 import fs from "node:fs/promises";
 import path from "node:path";
+import { del, get, list, put } from "@vercel/blob";
 import { env } from "./env";
 
 /**
- * Audio storage behind one small interface. Supabase Storage in production
- * (private bucket, service-role key on the server only), local files in dev.
+ * Audio storage behind one small interface. A private Vercel Blob store in
+ * production (the token stays on the server), local files in dev.
  */
 export interface Storage {
   put(key: string, body: Buffer, contentType: string): Promise<void>;
@@ -40,55 +41,30 @@ class LocalStorage implements Storage {
   }
 }
 
-class SupabaseStorage implements Storage {
-  constructor(private url: string, private key: string, private bucket: string) {}
-  private headers(extra: Record<string, string> = {}) {
-    return { Authorization: `Bearer ${this.key}`, apikey: this.key, ...extra };
-  }
+/** Vercel Blob, private store. Reads and writes need the store token, so nothing is reachable by URL. */
+class VercelBlobStorage implements Storage {
   async put(key: string, body: Buffer, contentType: string) {
-    const res = await fetch(`${this.url}/storage/v1/object/${this.bucket}/${encodeURI(key)}`, {
-      method: "POST",
-      headers: this.headers({ "Content-Type": contentType, "x-upsert": "true" }),
-      body: new Uint8Array(body),
-    });
-    if (!res.ok) throw new Error(`Storage upload failed: ${res.status} ${await res.text()}`);
+    await put(key, body, { access: "private", contentType, addRandomSuffix: false, allowOverwrite: true });
   }
   async get(key: string) {
-    const res = await fetch(`${this.url}/storage/v1/object/${this.bucket}/${encodeURI(key)}`, { headers: this.headers() });
-    if (!res.ok) return null;
-    return { body: Buffer.from(await res.arrayBuffer()), contentType: res.headers.get("content-type") ?? "application/octet-stream" };
+    const res = await get(key, { access: "private", useCache: false });
+    if (!res || res.statusCode !== 200) return null;
+    return { body: Buffer.from(await new Response(res.stream).arrayBuffer()), contentType: res.blob.contentType };
   }
   async removePrefix(prefix: string) {
-    // List then delete; Supabase has no recursive delete.
-    const list = await fetch(`${this.url}/storage/v1/object/list/${this.bucket}`, {
-      method: "POST",
-      headers: this.headers({ "Content-Type": "application/json" }),
-      body: JSON.stringify({ prefix, limit: 1000 }),
-    });
-    if (!list.ok) throw new Error(`Storage list failed: ${list.status}`);
-    const items = (await list.json()) as { name: string; id: string | null }[];
-    const files: string[] = [];
-    for (const item of items) {
-      if (item.id) files.push(`${prefix}/${item.name}`);
-      else await this.removePrefix(`${prefix}/${item.name}`);
-    }
-    if (files.length) {
-      const del = await fetch(`${this.url}/storage/v1/object/${this.bucket}`, {
-        method: "DELETE",
-        headers: this.headers({ "Content-Type": "application/json" }),
-        body: JSON.stringify({ prefixes: files }),
-      });
-      if (!del.ok) throw new Error(`Storage delete failed: ${del.status}`);
-    }
+    let cursor: string | undefined;
+    do {
+      const page = await list({ prefix: `${prefix}/`, cursor, limit: 1000 });
+      if (page.blobs.length) await del(page.blobs.map((b) => b.url));
+      cursor = page.hasMore ? page.cursor : undefined;
+    } while (cursor);
   }
 }
 
 let instance: Storage | null = null;
 export function storage(): Storage {
   instance ??=
-    env.supabaseUrl && env.supabaseServiceKey
-      ? new SupabaseStorage(env.supabaseUrl, env.supabaseServiceKey, env.supabaseBucket)
-      : new LocalStorage();
+    env.blobToken ? new VercelBlobStorage() : new LocalStorage();
   return instance;
 }
 

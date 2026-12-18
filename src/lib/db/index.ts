@@ -17,7 +17,7 @@ async function connect(): Promise<DB> {
   if (env.databaseUrl) {
     const { drizzle } = await import("drizzle-orm/postgres-js");
     const postgres = (await import("postgres")).default;
-    // Supabase's pooler (port 6543) runs in transaction mode, which needs prepare: false.
+    // Neon's pooled connection runs PgBouncer in transaction mode, so we skip prepared statements.
     const client = postgres(env.databaseUrl, { prepare: false, max: 5 });
     return drizzle(client, { schema });
   }
