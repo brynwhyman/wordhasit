@@ -21,6 +21,16 @@ export async function allow(action: string, limit: number, windowSeconds: number
 
 /** The same limit on any key, such as a project id. */
 export async function allowKey(key: string, limit: number, windowSeconds: number): Promise<boolean> {
+  try {
+    return await countHit(key, limit, windowSeconds);
+  } catch (err) {
+    // A broken limiter must never take the site down with it.
+    console.error("[rate-limit] failed, allowing the request", err);
+    return true;
+  }
+}
+
+async function countHit(key: string, limit: number, windowSeconds: number): Promise<boolean> {
   const db = await getDb();
   const now = new Date();
   const windowStart = new Date(Math.floor(now.getTime() / (windowSeconds * 1000)) * windowSeconds * 1000);
@@ -30,7 +40,8 @@ export async function allowKey(key: string, limit: number, windowSeconds: number
     .onConflictDoUpdate({
       target: schema.rateLimits.key,
       set: {
-        count: sql`case when ${schema.rateLimits.windowStart} = ${windowStart} then ${schema.rateLimits.count} + 1 else 1 end`,
+        // The driver only accepts dates in raw SQL as strings, so pass an ISO timestamp.
+        count: sql`case when ${schema.rateLimits.windowStart} = ${windowStart.toISOString()}::timestamptz then ${schema.rateLimits.count} + 1 else 1 end`,
         windowStart,
       },
     })

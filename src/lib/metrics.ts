@@ -14,7 +14,7 @@ export async function loopMetrics(days = 30) {
   const rows = (r: unknown): Row[] => (Array.isArray(r) ? (r as Row[]) : ((r as { rows?: Row[] }).rows ?? []));
 
   const ev = rows(
-    await one(sql`select name, count(*)::int as n, count(distinct distinct_id)::int as people from events where created_at >= ${since} group by name`),
+    await one(sql`select name, count(*)::int as n, count(distinct distinct_id)::int as people from events where created_at >= ${since.toISOString()}::timestamptz group by name`),
   );
   const count = (name: string) => num(ev.find((e) => e.name === name)?.n);
 
