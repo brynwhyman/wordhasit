@@ -13,7 +13,7 @@ Everything in v1 works locally without any keys. This is what's needed to put it
 | Anthropic | Create an API key. Drafting uses `claude-opus-5-5` with server-side refusal fallbacks switched on, so if the model declines a request it's retried on a fallback model automatically. | `ANTHROPIC_API_KEY` |
 | Deepgram | Create an API key (nova-3 model). Without it, contributors who talk are asked to type instead. | `DEEPGRAM_API_KEY` |
 | Stripe | Create a webhook endpoint at `https://<domain>/api/stripe/webhook` listening for `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `checkout.session.expired` and `charge.refunded`. In Stripe settings, turn on customer receipt emails, set the support email and statement descriptor (WORDHASIT), and consider Adaptive Pricing so overseas buyers see their own currency. Promotion codes you create in Stripe work at checkout straight away, which covers referral and launch codes. If you're registered for VAT or sales tax, set up Stripe Tax and set `STRIPE_AUTOMATIC_TAX=true`. Prices are set in code (`PRICES` in `src/lib/copy.ts`), so no Stripe products are needed. | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` |
-| Resend | Verify the sending domain (SPF, DKIM). | `RESEND_API_KEY`, `EMAIL_FROM` |
+| Brevo | Add the sending domain and verify it (SPF, DKIM and DMARC records), add `hello@` as a sender, and create an API key under SMTP & API. In the transactional settings, turn **off click tracking** so sign-in links aren't rewritten through Brevo's tracker. | `BREVO_API_KEY`, `EMAIL_FROM` |
 | Cron | `vercel.json` runs `/api/cron/daily` at 17:00 UTC. Set a random `CRON_SECRET`; Vercel sends it automatically. | `CRON_SECRET` |
 | Admin | Your email address(es). | `ADMIN_EMAILS` |
 | PostHog | Optional. Events are stored in our own `events` table regardless, and `/admin` reads from there. | `POSTHOG_KEY`, `POSTHOG_HOST` |
@@ -30,7 +30,7 @@ On start, production logs `[config] Missing production settings: …` if anythin
 - [ ] Have a lawyer read `/privacy` and `/terms`. They're written plainly and honestly, but not by a lawyer. Name the legal entity in both.
 - [ ] Check the AI and speech-to-text providers' data terms match what `/privacy` promises (no training on our data). Turn on zero data retention with Deepgram if available on your plan.
 - [ ] Per-IP rate limits are built in (see debt item 3). If you see abuse anyway, add Vercel Firewall or bot protection in front of `/p/*` and `/api/c/*`.
-- [ ] Pick and register the domain, then set `NEXT_PUBLIC_SITE_URL`, verify it in Resend, and point Stripe's webhook at it. Nothing in the code hard-codes wordhasit.com except the default contact address in `src/lib/site.ts`.
+- [ ] Pick and register the domain, then set `NEXT_PUBLIC_SITE_URL`, verify it in Brevo, and point Stripe's webhook at it. Nothing in the code hard-codes wordhasit.com except the default contact address in `src/lib/site.ts`.
 - [ ] Submit `/sitemap.xml` in Google Search Console and Bing Webmaster Tools once the domain is live.
 - [ ] Set up error monitoring (Sentry or Vercel's) so failed drafts and transcriptions are visible.
 - [ ] Back up the database (Supabase point-in-time recovery).
@@ -52,7 +52,7 @@ Still worth doing:
 
 - [ ] Turn on Vercel's bot protection or firewall rules for `/p/*` and `/api/c/*` if you see spam.
 - [ ] Add error monitoring (Sentry or Vercel), with emails and story text scrubbed from reports.
-- [ ] Turn on GitHub secret scanning and Dependabot, and two-factor login on GitHub, Vercel, Stripe, Supabase and Resend.
+- [ ] Turn on GitHub secret scanning and Dependabot, and two-factor login on GitHub, Vercel, Stripe, Supabase and Brevo.
 - [ ] Set `ADMIN_EMAILS`. Without it, nobody can open `/admin` in production.
 - [ ] Have someone outside the project try to break it before a big launch push.
 - [ ] The CSP allows inline scripts, because Next.js needs them without a nonce setup. Moving to nonces would tighten it further, at the cost of static rendering.

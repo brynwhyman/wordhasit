@@ -51,3 +51,12 @@ describe("dates", () => {
     expect(isLate("2027-08-14", now)).toBe(false);
   });
 });
+
+import { parseSender } from "../src/lib/email/send";
+describe("parseSender", () => {
+  it("splits a display name and address", () => {
+    expect(parseSender("Word Has It <hello@wordhasit.com>")).toEqual({ name: "Word Has It", email: "hello@wordhasit.com" });
+    expect(parseSender('"Word Has It" <hi@x.com>')).toEqual({ name: "Word Has It", email: "hi@x.com" });
+    expect(parseSender("hi@x.com")).toEqual({ email: "hi@x.com" });
+  });
+});

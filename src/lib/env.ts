@@ -34,7 +34,7 @@ export const env = {
   stripeAutomaticTax: read("STRIPE_AUTOMATIC_TAX") === "true",
   allowFakePayments: read("ALLOW_FAKE_PAYMENTS") === "true" || process.env.NODE_ENV !== "production",
 
-  resendApiKey: read("RESEND_API_KEY"),
+  brevoApiKey: read("BREVO_API_KEY"),
   emailFrom: read("EMAIL_FROM") ?? "Word Has It <hello@wordhasit.com>",
 
   llmProvider: read("LLM_PROVIDER"), // "anthropic" | "claude-cli"
@@ -53,7 +53,7 @@ export function assertProductionConfig(): string[] {
   if (!env.isProd) return missing;
   if (!env.databaseUrl) missing.push("DATABASE_URL");
   if (!env.supabaseUrl || !env.supabaseServiceKey) missing.push("SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY");
-  if (!env.resendApiKey) missing.push("RESEND_API_KEY");
+  if (!env.brevoApiKey) missing.push("BREVO_API_KEY");
   if (!env.anthropicApiKey) missing.push("ANTHROPIC_API_KEY");
   if (!env.deepgramApiKey) missing.push("DEEPGRAM_API_KEY");
   if (!env.stripeSecretKey || !env.stripeWebhookSecret) missing.push("STRIPE_SECRET_KEY / STRIPE_WEBHOOK_SECRET");

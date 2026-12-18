@@ -229,7 +229,7 @@ export async function requestSignInAction(_prev: unknown, form: FormData): Promi
     throw e;
   }
   // In local development without email, show the link so you can click it.
-  return { sent: true, devLink: env.resendApiKey || env.isProd ? undefined : link };
+  return { sent: true, devLink: env.brevoApiKey || env.isProd ? undefined : link };
 }
 
 export async function signOutAction() {
