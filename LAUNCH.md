@@ -31,7 +31,7 @@ On start, production logs `[config] Missing production settings: …` if anythin
 - [ ] Have a lawyer read `/privacy` and `/terms`. They're written plainly and honestly, but not by a lawyer. Name the legal entity in both.
 - [ ] Check the AI and speech-to-text providers' data terms match what `/privacy` promises (no training on our data). Turn on zero data retention with Deepgram if available on your plan.
 - [ ] Per-IP rate limits are built in (see debt item 3). If you see abuse anyway, add Vercel Firewall or bot protection in front of `/p/*` and `/api/c/*`.
-- [x] Domain: wordhasit.app is registered, verified in Brevo and used for the Stripe webhook.
+- [ ] Verify wordhasit.app in Brevo (the domain is registered and the Stripe webhook already points at it).
 - [ ] Submit `/sitemap.xml` in Google Search Console and Bing Webmaster Tools once the domain is live.
 - [ ] Set up error monitoring (Sentry or Vercel's) so failed drafts and transcriptions are visible.
 - [ ] Check the database's restore window in Neon (point-in-time restore is included; the free plan keeps a shorter history) and do one practice restore to a branch.
