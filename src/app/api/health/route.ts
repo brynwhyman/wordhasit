@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { sql } from "drizzle-orm";
 import { assertProductionConfig } from "@/lib/env";
 import { getDb } from "@/lib/db";
+import { countHit } from "@/lib/rate-limit";
 
 export const dynamic = "force-dynamic";
 
@@ -15,6 +16,12 @@ export async function GET() {
     const msg = e instanceof Error ? e.message : String(e);
     database = /No database is configured/.test(msg) ? "not configured" : /does not exist/.test(msg) ? "connected, but the tables are missing" : "error";
   }
+  let rateLimiter = "working";
+  try {
+    await countHit("health:probe", 1_000_000, 60);
+  } catch {
+    rateLimiter = "error";
+  }
   const missing = assertProductionConfig();
-  return NextResponse.json({ ok: database === "connected" && missing.length === 0, database, missingSettings: missing }, { headers: { "cache-control": "no-store" } });
+  return NextResponse.json({ ok: database === "connected" && rateLimiter === "working" && missing.length === 0, database, rateLimiter, missingSettings: missing }, { headers: { "cache-control": "no-store" } });
 }

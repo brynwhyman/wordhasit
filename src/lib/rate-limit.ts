@@ -30,7 +30,8 @@ export async function allowKey(key: string, limit: number, windowSeconds: number
   }
 }
 
-async function countHit(key: string, limit: number, windowSeconds: number): Promise<boolean> {
+/** Exported for the health check, which needs to see errors rather than fail open. */
+export async function countHit(key: string, limit: number, windowSeconds: number): Promise<boolean> {
   const db = await getDb();
   const now = new Date();
   const windowStart = new Date(Math.floor(now.getTime() / (windowSeconds * 1000)) * windowSeconds * 1000);
