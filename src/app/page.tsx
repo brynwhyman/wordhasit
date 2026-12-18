@@ -1,69 +1,64 @@
-import Image from "next/image";
-import styles from "./page.module.css";
+import Link from "next/link";
+import type { Metadata } from "next";
+import { PageShell } from "@/components/brand";
+import { MatchbookPile } from "@/components/signature";
+import { StartForm } from "@/components/start-form";
+import { siteHost, siteUrl } from "@/lib/site";
+import { JsonLd } from "@/components/json-ld";
+
+export const metadata: Metadata = {
+  title: { absolute: "Word Has It: collect stories for your wedding speech" },
+  description: "The best stories about them aren't yours. Send one link to the group chat, collect stories from their friends, and turn them into a speech in your own voice.",
+  alternates: { canonical: "/" },
+};
 
 export default function Home() {
   return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className={styles.intro}>
-          <h1>
-            To get started, edit the{" "}
-            <code className={styles.code}>page.tsx</code> file.
-          </h1>
-          <p>
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <PageShell>
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "WebApplication",
+          name: "Word Has It",
+          url: siteUrl(),
+          applicationCategory: "LifestyleApplication",
+          operatingSystem: "Any",
+          offers: [
+            { "@type": "Offer", price: "0", priceCurrency: "USD", description: "Collecting stories" },
+            { "@type": "Offer", price: "39", priceCurrency: "USD", description: "The speech: draft, edits, rehearsal tools and cue cards" },
+          ],
+        }}
+      />
+      <section className="wrap" style={{ minHeight: "calc(100svh - 58px)", display: "flex", flexDirection: "column", justifyContent: "center", gap: 26, padding: "24px 16px 32px" }}>
+        <h1 className="display hero overprint">The best stories about them aren&apos;t yours.</h1>
+        <p className="lede">Ask their friends with one link, and we&apos;ll help you turn what comes back into your speech.</p>
+        <MatchbookPile />
+        <div className="stack-sm">
+          <a className="btn" href="#start">Try it now — it&apos;s free</a>
+          <Link className="link-btn" href="/late" style={{ alignSelf: "center" }}>
+            Is the wedding this week? Start here instead.
+          </Link>
         </div>
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className={styles.secondary}
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+      </section>
+      <section className="wrap stack-lg" style={{ paddingBottom: 24 }}>
+        <hr className="perf" />
+        <h2 id="start" className="display h2" style={{ scrollMarginTop: 16 }}>Start collecting stories</h2>
+        <p>You can start right here, and you won&apos;t need an account to do it.</p>
+          <StartForm variant="home" host={siteHost()} />
+      </section>
+      <section className="wrap stack-lg" style={{ paddingTop: 40 }}>
+        <hr className="perf" />
+        <h2 className="display h2">Here&apos;s how it goes.</h2>
+        <ol className="stack" style={{ paddingLeft: 22, margin: 0 }}>
+          <li>You send one link to the group chat, and friends tap it and leave a story in a minute or two, by talking or typing.</li>
+          <li>The stories pile up on your dashboard, labelled with who sent them, and you can nudge the group whenever it goes quiet.</li>
+          <li>When you&apos;re ready, we draft a speech in your voice from those stories, crediting each person, without inventing a thing.</li>
+          <li>You edit it, check it for anything Grandma shouldn&apos;t hear, rehearse with a timer and print cue cards.</li>
+        </ol>
+        <p className="soft">
+          Want to see what friends get asked first? Have a look at <Link href="/tools/speech-questions">the questions</Link> or read <Link href="/speeches">a few sample speeches</Link>.
+        </p>
+      </section>
+    </PageShell>
   );
 }

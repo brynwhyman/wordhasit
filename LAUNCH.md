@@ -1,0 +1,64 @@
+# Going live, and the tech debt
+
+Everything in v1 works locally without any keys. This is what's needed to put it on the internet, followed by the debt we knowingly took on.
+
+## 1. Accounts and keys to set up
+
+| Service | What to do | Env vars |
+| --- | --- | --- |
+| Domain | Decide the domain. The code assumes `wordhasit.com` in the from-address, contact email and share links (`shortLink` prints the host). | `APP_URL`, `NEXT_PUBLIC_APP_URL`, `NEXT_PUBLIC_CONTACT_EMAIL` |
+| Vercel | Import the repo. Framework preset Next.js. Set all env vars below for Production. Use the Pro plan: drafting needs functions that run up to 300 seconds. | |
+| Supabase | New project. Copy the pooled connection string (port 6543, transaction mode). Create a **private** storage bucket called `audio`. | `DATABASE_URL`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_AUDIO_BUCKET` |
+| Database | Run `npm run db:migrate` with `DATABASE_URL` set, before the first deploy and after every schema change. | |
+| Anthropic | Create an API key. Drafting uses `claude-opus-5-5` with server-side refusal fallbacks switched on, so if the model declines a request it's retried on a fallback model automatically. | `ANTHROPIC_API_KEY` |
+| Deepgram | Create an API key (nova-3 model). Without it, contributors who talk are asked to type instead. | `DEEPGRAM_API_KEY` |
+| Stripe | Create a webhook endpoint at `https://<domain>/api/stripe/webhook` listening for `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed` and `checkout.session.expired`. Prices are set in code (`PRICES` in `src/lib/copy.ts`), so no Stripe products are needed. | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` |
+| Resend | Verify the sending domain (SPF, DKIM). | `RESEND_API_KEY`, `EMAIL_FROM` |
+| Cron | `vercel.json` runs `/api/cron/daily` at 17:00 UTC. Set a random `CRON_SECRET`; Vercel sends it automatically. | `CRON_SECRET` |
+| Admin | Your email address(es). | `ADMIN_EMAILS` |
+| PostHog | Optional. Events are stored in our own `events` table regardless, and `/admin` reads from there. | `POSTHOG_KEY`, `POSTHOG_HOST` |
+
+On start, production logs `[config] Missing production settings: …` if anything required is unset.
+
+## 2. Before the first real user
+
+- [ ] Run `npm run eval:drafts` against the API key (10 runs) and read the drafts, not just the pass/fail.
+- [ ] Do a real payment end to end in Stripe test mode, then one in live mode and refund it.
+- [ ] Record three answers on an iPhone (Safari, opened from iMessage) and an Android phone (Chrome, opened from WhatsApp), on mobile data. Check the share card unfurls in both apps.
+- [ ] Send a magic link to Gmail and Outlook and check it lands in the inbox, not spam.
+- [ ] Have a lawyer read `/privacy` and `/terms`. They're written plainly and honestly, but not by a lawyer. Name the legal entity in both.
+- [ ] Check the AI and speech-to-text providers' data terms match what `/privacy` promises (no training on our data). Turn on zero data retention with Deepgram if available on your plan.
+- [ ] Put a rate limit or bot protection in front of `/api/c/*` and the sign-in form (Vercel Firewall rules are the quickest). See debt item 3.
+- [ ] Set up error monitoring (Sentry or Vercel's) so failed drafts and transcriptions are visible.
+- [ ] Back up the database (Supabase point-in-time recovery).
+
+## 3. Decisions we made that differ from the brief
+
+- **Auth is our own magic link, not Supabase Auth.** It's about a hundred lines (`src/lib/auth.ts`), works offline in development and doesn't tie login to the database host. Sessions are random tokens stored hashed. Magic links land on a page with a button, so email scanners that pre-open links can't use them up. Typing an email to save a project does **not** sign that browser in as that email; you have to click the link, which stops anyone claiming another person's account.
+- **The browser that creates a link keeps access to that one project** through a long-lived cookie, before and after saving with an email. That's what lets people try it without an account.
+- **Minimum stories to write from is 3**, or 2 for a late organiser. The brief only specified the late number.
+- **Unsaved links** stop working after 7 days and are deleted a day later, along with their audio.
+- **Projects with no wedding date** are deleted 18 months after creation, since "12 months after the wedding" can't be computed.
+- **Contributor emails** are deleted straight after the single post-wedding email is sent. The email outbox, which stores addresses, is pruned after 30 days.
+- **Next.js 16 `cacheComponents` is off.** Nearly every page is per-user and dynamic; content pages are statically generated.
+- **Locally, writing uses the Claude CLI** (`claude -p` with a JSON schema). It's only for development and the eval script.
+
+## 4. Tech debt, most important first
+
+1. **Audio goes through our server.** Uploads are posted to `/api/c/[cid]/answers`, which is limited to 4 MB by Vercel's 4.5 MB request limit. Recordings are capped at 4 minutes at 32 kbps (about 1 MB) to fit. The better design is signed direct-to-storage uploads (Supabase `createSignedUploadUrl`), then a call to start processing.
+2. **Background work runs in `after()`**, inside the same function invocation. Transcription and drafting survive the response but not a crashed or timed-out function. The daily cron retries recordings stuck in processing, and a stale draft lock expires after 6 minutes so the organiser can retry. A real queue (Inngest, QStash or Vercel Queues) would make this sturdier and give retries with backoff.
+3. **No general rate limiting.** Only sign-in links are limited (five an hour per address). Starting contributions, uploading audio and creating projects are unlimited, so a script could run up transcription and storage costs. Add per-IP limits at the edge.
+4. **Digest timing is one cron a day**, so "at most once a day" holds but the email arrives at 17:00 UTC whatever the organiser's time zone.
+5. **The invented-name check is a heuristic.** It catches capitalised words that aren't in the inputs, but ignores sentence-initial words to avoid false alarms, so an invented name that only ever starts a sentence would slip through. It's a backstop to the prompt, which is the main defence.
+6. **Room check runs on the whole draft after every section rewrite** (one extra model call). It keeps "Keep" decisions for identical lines. Fine at this scale.
+7. **Draft history is kept but not shown.** Each full draft or section rewrite saves a new version; your own edits update the latest version in place. There's no "go back to an earlier version" button yet.
+8. **No automated end-to-end tests in CI.** Unit tests cover the honesty checks and copy; the full flow was checked by hand with Playwright scripts. Add a Playwright suite using the simulated checkout and a fake LLM (`setLLMForTests` exists for this).
+9. **Contributor resume relies on localStorage.** Closing the tab keeps answers already uploaded, and the same phone picks up where it left off. A different device starts fresh.
+10. **Admin metrics are computed on request** with plain SQL over the events table. Fine for thousands of projects; add rollups later.
+11. **UK and US spelling.** Copy uses UK spelling ("organiser", "honour") throughout, following the samples. There's no locale switch.
+12. **Prices are in USD only**, set in code.
+13. **Fonts are vendored** (`src/assets/fonts`) for the share card and PDFs, and loaded through `next/font` for the site. Keep the two in step if the type changes.
+
+## 5. Out of scope for v1, as the brief says
+
+SMS or WhatsApp sending, video, a native app, printed keepsakes, non-wedding speeches (the data model has an `occasion` column ready), couples buying for themselves, referral or affiliate schemes, multiple organisers, comments, and languages other than English.
