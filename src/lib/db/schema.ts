@@ -162,6 +162,13 @@ export const events = pgTable("events", {
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 }, (t) => [index("events_name_idx").on(t.name, t.createdAt), index("events_project_idx").on(t.projectId)]);
 
+/** Fixed-window counters for rate limiting public endpoints, keyed by action and IP. */
+export const rateLimits = pgTable("rate_limits", {
+  key: text("key").primaryKey(),
+  windowStart: timestamp("window_start", { withTimezone: true }).notNull(),
+  count: integer("count").notNull().default(0),
+});
+
 export const emailOutbox = pgTable("email_outbox", {
   id: uuid("id").primaryKey().defaultRandom(),
   to: text("to").notNull(),

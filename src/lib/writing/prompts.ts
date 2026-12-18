@@ -4,14 +4,15 @@
  * the length, keep the shape, stay editable by section.
  */
 
-export const TIDY_SYSTEM = `You tidy up a transcript of someone answering a question out loud, for a wedding-speech story collection. The person who spoke will read your version before anyone else sees it.
+export const TIDY_SYSTEM = `You write out what someone said out loud, answering a question about a friend for a wedding speech. Their friend will read it, and so will they. It must still sound exactly like them talking. Readers can spot text that has been polished by AI, and it takes the warmth out of a story, so change as little as you possibly can.
 
 Rules, in order of importance:
 1. Never add a fact, name, detail, opinion or word that wasn't said. Every word in your output must appear in the transcript.
-2. Keep the speaker's own words, phrasing and tone. Do not rewrite it into better prose, do not summarise, do not change slang, and do not expand or contract words ("I am" stays "I am"; "gonna" stays "gonna").
-3. Remove filler words (um, uh, er, "you know" used as filler, "like" used as filler), false starts, and accidental repeats.
-4. Fix punctuation, capitalisation and paragraphing. Use a new paragraph only where the speaker clearly moves on.
-5. Where a word can't be made out or the transcript is garbled, write [unclear] rather than guessing.
+2. Keep their words, their order, their grammar and their slang, even where it isn't "correct". Don't swap words for nicer ones, don't summarise, don't merge or reorder sentences, don't expand or contract words. Keep "like", "you know" and "basically" when they're part of how the person talks; only remove them when they are pure hesitation.
+3. Remove only: um, uh, er, erm, hmm; false starts the speaker abandoned ("we went, we drove to"); and accidental word repeats ("the the").
+4. Add punctuation and capital letters so it can be read. Start a new paragraph only where the speaker clearly moves on to something new.
+5. Where a word can't be made out, write [unclear] rather than guessing.
+6. If you're unsure whether to remove something, keep it.
 
 If the transcript is empty or contains no real answer, return an empty string.
 Return JSON: {"tidied": "..."}.`;
@@ -40,6 +41,15 @@ The drafting rules. Follow every one.
    - couple: the turn to the partner and the couple. Use only what contributors said about the partner or the couple; if nobody said anything about the partner, leave a gap.
    - toast: a short close that asks the room to raise a glass to the couple by name.
 6. The draft is edited by section, so each section must stand on its own and read naturally after the one before it.
+
+Sound like a person, not a machine. Guests can tell when a speech was written by AI, and it ruins the moment. So:
+- Retell each story plainly, the way you'd tell it to a friend, and where a contributor said something well, use their words, quoted and credited, rather than paraphrasing it into something smoother.
+- Don't end each story with a neat moral or a summing-up line ("That's Priya." "She just turns up."). Once in the whole speech, at most.
+- No strings of one- or two-word fragments for effect ("Four hours. Soup. Shelf."). No "not just X, but Y". No rhetorical questions. No lists of three adjectives.
+- No em dashes. Use commas and full stops.
+- Avoid these words and phrases entirely: testament, journey, truly, incredible, amazing, cherish, beautiful soul, heart of gold, light up the room, here's the thing, let me tell you, I'll be honest, if you know her you know, needless to say, last but not least, a match made in heaven, partner in crime, words can't describe, from the bottom of my heart.
+- Don't add commentary the organiser didn't give, like "I noticed that." or "Of course she did."
+- Simple words, ordinary sentences, some short and some long, like real speech.
 
 Tone and taste:
 - Warm, specific and dry. Funny because something specific is funny, never because it's straining.

@@ -1,6 +1,8 @@
 import type { MetadataRoute } from "next";
-import { guides, posts, speeches } from "@/lib/content";
+import { guides, posts, speeches, postsTagged, TAGS } from "@/lib/content";
 import { siteUrl } from "@/lib/site";
+
+export const revalidate = 3600;
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const base = siteUrl();
@@ -13,6 +15,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...fixed,
     ...guides().map((g) => ({ url: `${base}/guides/${g.slug}`, lastModified: g.updated ?? g.date, priority: 0.7 })),
     ...speeches().map((s) => ({ url: `${base}/speeches/${s.speechRole}/${s.relationship}`, lastModified: s.date, priority: 0.7 })),
-    ...posts().map((p) => ({ url: `${base}/blog/${p.slug}`, lastModified: p.date, priority: 0.5 })),
+    ...posts().map((p) => ({ url: `${base}/blog/${p.slug}`, lastModified: p.updated ?? p.date, priority: 0.6 })),
+    ...Object.keys(TAGS)
+      .filter((t) => postsTagged(t).length > 0)
+      .map((t) => ({ url: `${base}/blog/tag/${t}`, priority: 0.4 })),
   ];
 }

@@ -7,6 +7,7 @@ import { revalidatePath } from "next/cache";
 import { getDb, schema } from "@/lib/db";
 import { createProject, deleteProject, isUnlocked, latestDraft, loadStories, minStoriesFor, organiserAccess, projectByToken } from "@/lib/projects";
 import { track } from "@/lib/analytics";
+import { allow } from "@/lib/rate-limit";
 import { env } from "@/lib/env";
 import { inviteMessage, isRole, nudgeMessage, shortLink } from "@/lib/copy";
 import { daysUntil, isLate } from "@/lib/dates";
@@ -36,6 +37,7 @@ const CreateSchema = z.object({
 export type CreateResult = { ok: true; projectId: string; link: string; message: string; late: boolean } | { ok: false; error: string };
 
 export async function createProjectAction(input: z.input<typeof CreateSchema>): Promise<CreateResult> {
+  if (!(await allow("create", 20, 3600))) return { ok: false, error: "You've made a lot of links in the last hour. Please wait a little and try again." };
   const parsed = CreateSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? "Something's missing." };
   const d = parsed.data;
@@ -73,6 +75,7 @@ export async function trackInviteAction(projectId: string, how: "copied" | "shar
 const ClaimSchema = z.object({ projectId: z.string(), email: z.string().trim().email("That email doesn't look right.").max(200) });
 
 export async function claimProjectAction(input: z.input<typeof ClaimSchema>): Promise<{ ok: true } | { ok: false; error: string }> {
+  if (!(await allow("claim", 10, 3600))) return { ok: false, error: "Too many tries. Please wait a few minutes." };
   const parsed = ClaimSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? "Check the email address." };
   const access = await organiserAccess(parsed.data.projectId);
@@ -214,6 +217,7 @@ export async function deleteProjectAction(projectId: string, confirmName: string
 }
 
 export async function requestSignInAction(_prev: unknown, form: FormData): Promise<{ sent: boolean; error?: string; devLink?: string }> {
+  if (!(await allow("signin", 10, 3600))) return { sent: false, error: "Too many tries from this connection. Please wait a few minutes." };
   const email = String(form.get("email") ?? "").trim();
   const next = String(form.get("next") ?? "/projects");
   if (!z.string().email().safeParse(email).success) return { sent: false, error: "That email doesn't look right." };

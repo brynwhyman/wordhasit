@@ -1,3 +1,4 @@
+import { allow } from "@/lib/rate-limit";
 import { NextResponse, after } from "next/server";
 import { and, eq } from "drizzle-orm";
 import { schema } from "@/lib/db";
@@ -13,6 +14,7 @@ const MAX_BYTES = 4 * 1024 * 1024; // under Vercel's 4.5 MB request limit; a 4-m
 /** Upload one spoken answer the moment the contributor taps done. Re-recording replaces the previous take. */
 export async function POST(req: Request, ctx: RouteContext<"/api/c/[cid]/answers">) {
   const { cid } = await ctx.params;
+  if (!(await allow("c-answer", 60, 3600))) return NextResponse.json({ error: "Too many tries from this connection. Please wait a few minutes and try again." }, { status: 429 });
   const open = await openContribution(cid);
   if (!open) return NextResponse.json({ error: "not found" }, { status: 404 });
   const { db, contribution, project } = open;

@@ -1,3 +1,4 @@
+import { allow } from "@/lib/rate-limit";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { track } from "@/lib/analytics";
@@ -12,6 +13,7 @@ const Body = z.object({
 });
 
 export async function POST(req: Request) {
+  if (!(await allow("events", 300, 3600))) return NextResponse.json({ ok: false }, { status: 429 });
   const parsed = Body.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ ok: false }, { status: 400 });
   const project = parsed.data.token ? await projectByToken(parsed.data.token) : null;

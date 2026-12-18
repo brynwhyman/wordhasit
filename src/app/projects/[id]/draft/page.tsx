@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { requireOrganiser } from "@/lib/organiser-page";
-import { isUnlocked } from "@/lib/projects";
-import { targetWords, PRICES } from "@/lib/copy";
+import { isUnlocked, loadStories } from "@/lib/projects";
+import { targetWords, PRICES, questionsFor } from "@/lib/copy";
 import { PageShell, SiteHeader } from "@/components/brand";
 import { DraftEditor } from "@/components/organiser/draft-editor";
 import { AwaitPayment } from "@/components/organiser/await-payment";
@@ -27,6 +27,9 @@ export default async function DraftPage({ params, searchParams }: PageProps<"/pr
     }
     redirect(`/projects/${project.id}/write`);
   }
+  const { stories } = await loadStories(project.id);
+  const questions = questionsFor(project.role, project.honoreeName, project.partnerName);
+  const used = stories.filter((s) => !s.skipped).sort((a, b) => Number(b.starred) - Number(a.starred));
   return (
     <PageShell
       footer={false}
@@ -42,6 +45,21 @@ export default async function DraftPage({ params, searchParams }: PageProps<"/pr
     >
       <div className="wrap page stack-xl">
         <DraftEditor projectId={project.id} target={targetWords(project.lengthMinutes ?? 3)} honoree={project.honoreeName} />
+        {used.length > 0 && (
+          <details className="details">
+            <summary>Read the stories you&apos;re writing from ({used.length})</summary>
+            <div className="stack" style={{ marginTop: 12 }}>
+              <p className="soft">These are their own words, so you can borrow a line exactly as they said it.</p>
+              {used.map((s) => (
+                <div key={s.id} className="napkin">
+                  <span className="napkin-q">{questions.find((q) => q.key === s.questionKey)?.text ?? ""}</span>
+                  <p className="story-text">{s.text}</p>
+                  <p className="label napkin-by">{s.contributor.name ?? "No name left"}{s.contributor.relationship ? `, ${s.contributor.relationship}` : ""}{s.starred ? " · Starred" : ""}</p>
+                </div>
+              ))}
+            </div>
+          </details>
+        )}
         <hr className="perf" />
         <section className="stack">
           <h2 className="display h2">Practise it out loud.</h2>

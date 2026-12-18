@@ -96,3 +96,42 @@ export function cutQuote(text: string, quote: string): string {
   if (i < 0) return text;
   return (text.slice(0, i) + text.slice(i + quote.length)).replace(/[ \t]{2,}/g, " ").replace(/\n{3,}/g, "\n\n").replace(/ +([,.!?])/g, "$1").trim();
 }
+
+/** Phrases and habits that make a speech read as machine-written. Used to send a draft back for another go. */
+const AI_TELLS = [
+  "testament", "journey", "truly", "incredible", "cherish", "beautiful soul", "heart of gold", "light up the room", "lights up the room",
+  "here's the thing", "let me tell you", "i'll be honest", "needless to say", "last but not least", "match made in heaven",
+  "partner in crime", "words can't describe", "from the bottom of my heart", "special day", "happily ever after", "soulmate",
+  "tie the knot", "fairy tale", "without further ado",
+];
+
+export function styleProblems(draft: string): string[] {
+  const problems: string[] = [];
+  // Contributors' quoted words are theirs to keep, whatever they say.
+  const text = draft.replace(/"[^"]*"|“[^”]*”/g, " ");
+  const lower = text.toLowerCase().replace(/’/g, "'");
+  const found = AI_TELLS.filter((p) => lower.includes(p));
+  if (found.length) problems.push(`Remove these phrases, which sound machine-written or clichéd: ${found.map((f) => `"${f}"`).join(", ")}.`);
+  const dashes = (text.match(/—|–| - /g) ?? []).length;
+  if (dashes > 0) problems.push(`Replace all ${dashes} dashes with commas or full stops.`);
+  // Three or more very short sentences in a row ("Four hours. Soup. Shelf.").
+  const sentences = text.split(/(?<=[.!?])\s+/).map((s) => s.trim()).filter(Boolean);
+  let run = 0;
+  for (const s of sentences) {
+    run = s.split(/\s+/).length <= 3 ? run + 1 : 0;
+    if (run >= 3) {
+      problems.push("Rewrite the run of very short fragment sentences as ordinary sentences.");
+      break;
+    }
+  }
+  if (/\bnot (just|only)\b[^.]*\bbut\b/i.test(text)) problems.push(`Rewrite the "not just X, but Y" construction plainly.`);
+  return problems;
+}
+
+/** Share of the spoken words a tidy removed. Over-tidying is as bad as adding. */
+export function removedShare(raw: string, tidied: string): number {
+  const before = words(raw).filter((w) => !FILLERS.has(w)).length;
+  if (!before) return 0;
+  const after = words(tidied).length;
+  return Math.max(0, (before - after) / before);
+}

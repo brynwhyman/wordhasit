@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addedWords, basicTidy, cutQuote, unsupportedNames, withinLength } from "@/lib/writing/honesty";
+import { addedWords, basicTidy, cutQuote, removedShare, styleProblems, unsupportedNames, withinLength } from "@/lib/writing/honesty";
 
 describe("addedWords", () => {
   it("passes a tidy that only removes words", () => {
@@ -52,5 +52,24 @@ describe("unsupportedNames sentence starts", () => {
   });
   it("still catches a mid-sentence invented name", () => {
     expect(unsupportedNames("We went with Gemma. Stopping there.", "Hana")).toEqual(["Gemma"]);
+  });
+});
+
+describe("styleProblems", () => {
+  it("catches machine-sounding habits", () => {
+    const p = styleProblems("She drove four hours. Soup. Shelf. Done. It was a testament to her — truly.");
+    expect(p.join(" ")).toMatch(/testament/);
+    expect(p.join(" ")).toMatch(/dash/);
+    expect(p.join(" ")).toMatch(/fragment/);
+  });
+  it("leaves contributors' quoted words alone", () => {
+    expect(styleProblems('Hana says, "she is truly incredible", and I agree with her.')).toEqual([]);
+  });
+});
+
+describe("removedShare", () => {
+  it("ignores fillers but notices real words going missing", () => {
+    expect(removedShare("um so we met in halls", "So we met in halls.")).toBe(0);
+    expect(removedShare("we met in halls in first year and she brought flapjacks", "We met in halls.")).toBeGreaterThan(0.5);
   });
 });

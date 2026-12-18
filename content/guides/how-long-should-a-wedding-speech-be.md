@@ -5,7 +5,7 @@ date: 2026-12-09
 role: maid-of-honour
 ---
 
-Three to five minutes. That's the honest answer for a maid of honour, best man, sibling or friend's speech. A parent's speech can stretch to six. Anything longer and you're asking a room of people to stay focused through a meal, warm wine and a long day.
+Three to five minutes. That's the honest answer for a maid of honour, best man, sibling or friend's speech. A parent's speech can stretch to six. Anything longer and you're asking a room of people to stay focused through a long meal at the end of a long day.
 
 ## Minutes into words
 

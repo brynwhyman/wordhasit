@@ -3,7 +3,7 @@ import { z } from "zod";
 import { llm } from "../llm";
 import type { CueCard, DraftSections, RoomFlag, SectionKey } from "./types";
 import { CUE_CARD_SYSTEM, DRAFT_SYSTEM, ROOM_CHECK_SYSTEM, SECTION_SYSTEM, TIDY_SYSTEM, tidyPrompt } from "./prompts";
-import { addedWords, basicTidy, unsupportedNames, withinLength } from "./honesty";
+import { addedWords, basicTidy, removedShare, styleProblems, unsupportedNames, withinLength } from "./honesty";
 import { countWords, targetWords, ROLE_LABEL } from "../copy";
 import type { Role, Tone } from "../db/schema";
 import { randomId } from "../ids";
@@ -43,6 +43,9 @@ export function sectionsWordCount(s: DraftSections): number {
 }
 
 /** Tidy one spoken answer. Falls back to a mechanical clean-up if the model adds any word that wasn't said. */
+/** A tidy that drops more than this share of real (non-filler) words has gone too far. */
+const MAX_REMOVED_SHARE = 0.2;
+
 export async function tidyTranscript(question: string, raw: string): Promise<{ text: string; usedFallback: boolean }> {
   const trimmed = raw.trim();
   if (!trimmed) return { text: "", usedFallback: false };
@@ -56,8 +59,9 @@ export async function tidyTranscript(question: string, raw: string): Promise<{ t
       maxTokens: 4000,
     });
     const extra = addedWords(trimmed, out.tidied);
-    if (extra.length === 0) return { text: out.tidied.trim(), usedFallback: false };
-    console.warn("[tidy] model added words, using fallback:", extra.slice(0, 10));
+    const removed = removedShare(trimmed, out.tidied);
+    if (extra.length === 0 && removed <= MAX_REMOVED_SHARE) return { text: out.tidied.trim(), usedFallback: false };
+    console.warn("[tidy] using fallback:", extra.length ? `added ${extra.slice(0, 10).join(", ")}` : `removed ${Math.round(removed * 100)}% of the words`);
   } catch (err) {
     console.error("[tidy] model failed, using fallback", err);
   }
@@ -110,6 +114,7 @@ function draftFeedback(sections: DraftSections, input: SpeechInput, inputsText: 
   if (names.length) {
     problems.push(`These capitalised words do not appear anywhere in the inputs, so they may be invented: ${names.join(", ")}. Remove anything invented, or replace it with a [square bracket gap].`);
   }
+  problems.push(...styleProblems(Object.values(sections).join("\n\n")));
   return problems;
 }
 

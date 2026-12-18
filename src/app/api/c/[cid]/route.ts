@@ -9,8 +9,8 @@ export const maxDuration = 120;
 const STUCK_MS = 90_000;
 
 /**
- * Status for the review screen. Never returns a live transcript: only the
- * tidied text, once it's ready. Re-queues anything stuck in processing,
+ * Status for the review screen. Never a live transcript: only text for answers
+ * that have finished, tidied plus the exact words so the contributor can pick. Re-queues anything stuck in processing,
  * because background work after a response is best-effort.
  */
 export async function GET(_req: Request, ctx: RouteContext<"/api/c/[cid]">) {
@@ -34,6 +34,8 @@ export async function GET(_req: Request, ctx: RouteContext<"/api/c/[cid]">) {
       questionKey: a.questionKey,
       status: a.status,
       text: a.status === "processing" ? null : (a.editedText ?? a.tidiedText ?? ""),
+      // Their own words before tidying, so they can choose to send exactly what they said.
+      exact: a.status === "ready" ? (a.rawTranscript ?? null) : null,
     })),
   });
 }

@@ -2,6 +2,8 @@
 title: How to nudge the group chat without being annoying
 description: People mean to reply and then forget. Here's how to follow up on a request for wedding speech stories so that people actually answer.
 date: 2026-12-12
+tags: [collecting-stories]
+keyword: how to remind friends to send stories
 ---
 
 You sent the link. Three people replied, two said "love this, will do later", and everyone else went quiet. This is completely normal. Most people want to help and simply forget. A good nudge reminds them without making anyone feel guilty.

@@ -28,7 +28,9 @@ On start, production logs `[config] Missing production settings: …` if anythin
 - [ ] Send a magic link to Gmail and Outlook and check it lands in the inbox, not spam.
 - [ ] Have a lawyer read `/privacy` and `/terms`. They're written plainly and honestly, but not by a lawyer. Name the legal entity in both.
 - [ ] Check the AI and speech-to-text providers' data terms match what `/privacy` promises (no training on our data). Turn on zero data retention with Deepgram if available on your plan.
-- [ ] Put a rate limit or bot protection in front of `/api/c/*` and the sign-in form (Vercel Firewall rules are the quickest). See debt item 3.
+- [ ] Per-IP rate limits are built in (see debt item 3). If you see abuse anyway, add Vercel Firewall or bot protection in front of `/p/*` and `/api/c/*`.
+- [ ] Pick and register the domain, then set `NEXT_PUBLIC_SITE_URL`, verify it in Resend, and point Stripe's webhook at it. Nothing in the code hard-codes wordhasit.com except the default contact address in `src/lib/site.ts`.
+- [ ] Submit `/sitemap.xml` in Google Search Console and Bing Webmaster Tools once the domain is live.
 - [ ] Set up error monitoring (Sentry or Vercel's) so failed drafts and transcriptions are visible.
 - [ ] Back up the database (Supabase point-in-time recovery).
 
@@ -41,13 +43,16 @@ On start, production logs `[config] Missing production settings: …` if anythin
 - **Projects with no wedding date** are deleted 18 months after creation, since "12 months after the wedding" can't be computed.
 - **Contributor emails** are deleted straight after the single post-wedding email is sent. The email outbox, which stores addresses, is pruned after 30 days.
 - **Next.js 16 `cacheComponents` is off.** Nearly every page is per-user and dynamic; content pages are statically generated.
+- **Contributors choose talk or write at the start, then get one question per screen either way.** The brief had typing as three textareas on one screen. One at a time felt calmer and matches how the talking flow works. Every question can switch mode or be skipped, and typed answers are kept on the phone until sent.
+- **Tidying a transcript is deliberately light.** It only removes ums, false starts and repeated words, and keeps slang, grammar and "like". If the tidy adds any word or removes more than a fifth of the real words, we throw it away and use a plain filler-word strip instead. Contributors can switch back to their exact transcript on the review screen. The speech prompt quotes people in their own words, and a style check flags common machine-writing tells (em dashes, "not just X but Y", "testament to", runs of tiny sentences) as a retry hint.
+- **The blog is Markdown files in the repo, not a CMS.** Posts with a future `date` stay hidden until that day (pages revalidate hourly, so no redeploy is needed). See `CONTENT_CALENDAR.md` for the schedule, tags and house style.
 - **Locally, writing uses the Claude CLI** (`claude -p` with a JSON schema). It's only for development and the eval script.
 
 ## 4. Tech debt, most important first
 
 1. **Audio goes through our server.** Uploads are posted to `/api/c/[cid]/answers`, which is limited to 4 MB by Vercel's 4.5 MB request limit. Recordings are capped at 4 minutes at 32 kbps (about 1 MB) to fit. The better design is signed direct-to-storage uploads (Supabase `createSignedUploadUrl`), then a call to start processing.
 2. **Background work runs in `after()`**, inside the same function invocation. Transcription and drafting survive the response but not a crashed or timed-out function. The daily cron retries recordings stuck in processing, and a stale draft lock expires after 6 minutes so the organiser can retry. A real queue (Inngest, QStash or Vercel Queues) would make this sturdier and give retries with backoff.
-3. **No general rate limiting.** Only sign-in links are limited (five an hour per address). Starting contributions, uploading audio and creating projects are unlimited, so a script could run up transcription and storage costs. Add per-IP limits at the edge.
+3. **Rate limits live in Postgres.** Per IP, per hour: 30 contribution starts, 60 audio uploads, 20 new links, 10 save-by-email claims, 10 sign-in requests, 300 analytics events (plus five sign-in links an hour per address). It's a fixed-window counter in the `rate_limits` table (`src/lib/rate-limit.ts`), so it costs one write per request and a burst at a window edge can reach double the limit. People behind one shared IP (an office, a university) share the limit. Move to Upstash or Vercel's firewall if traffic grows, and prune the table from the daily cron if it gets large.
 4. **Digest timing is one cron a day**, so "at most once a day" holds but the email arrives at 17:00 UTC whatever the organiser's time zone.
 5. **The invented-name check is a heuristic.** It catches capitalised words that aren't in the inputs, but ignores sentence-initial words to avoid false alarms, so an invented name that only ever starts a sentence would slip through. It's a backstop to the prompt, which is the main defence.
 6. **Room check runs on the whole draft after every section rewrite** (one extra model call). It keeps "Keep" decisions for identical lines. Fine at this scale.

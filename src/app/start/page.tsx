@@ -3,7 +3,6 @@ import { PageShell } from "@/components/brand";
 import { StartForm } from "@/components/start-form";
 import { isRole } from "@/lib/copy";
 import { siteHost } from "@/lib/site";
-import { track } from "@/lib/analytics";
 
 export const metadata: Metadata = {
   title: "Start collecting stories",
@@ -21,7 +20,6 @@ export default async function StartPage({ searchParams }: PageProps<"/start">) {
   const sourceParam = get("source");
   const source: Source = SOURCES.includes(sourceParam as Source) ? (sourceParam as Source) : get("ref") ? "contributor" : "direct";
   const ref = get("ref") ?? null;
-  if (ref && source === "contributor") await track("start_your_own_clicked", { props: { ref } });
   return (
     <PageShell>
       <div className="wrap page stack-lg">

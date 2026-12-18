@@ -2,6 +2,8 @@
 title: What to say in a wedding toast
 description: The last fifteen seconds of a wedding speech are the part everyone remembers. How to write a toast that lands, with examples.
 date: 2026-12-14
+tags: [on-the-day, writing]
+keyword: what to say in a wedding toast
 ---
 
 The toast is the shortest part of a speech and the part people remember best. It's also the part most people write last, in a hurry, which is why so many end with "so, um, to the happy couple".

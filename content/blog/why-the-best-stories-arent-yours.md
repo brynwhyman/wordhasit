@@ -2,6 +2,8 @@
 title: Why the best stories about them aren't yours
 description: You know the bride or groom well, but only from one side. Why the strongest wedding speeches borrow stories from other people.
 date: 2026-12-10
+tags: [collecting-stories, writing]
+keyword: wedding speech stories from friends
 ---
 
 Ask anyone who has given a wedding speech what the hardest part was, and they rarely say the nerves. They say it was staring at a blank page, realising they knew the person brilliantly and still had nothing to say that the room hadn't heard before.

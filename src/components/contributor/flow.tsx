@@ -19,8 +19,9 @@ export type ContributorViewProps = {
   questions: Question[];
 };
 
-type Screen = "intro" | "q" | "review" | "type" | "done" | "sent-before";
-type ServerAnswer = { questionKey: string; status: "processing" | "ready" | "failed" | "typed"; text: string | null };
+type Screen = "intro" | "q" | "review" | "done" | "sent-before";
+type Mode = "talk" | "type";
+type ServerAnswer = { questionKey: string; status: "processing" | "ready" | "failed" | "typed"; text: string | null; exact?: string | null };
 
 function visitorId(): string {
   try {
@@ -36,6 +37,7 @@ function visitorId(): string {
 }
 
 const storeKey = (token: string) => `whi:c:${token}`;
+const draftKey = (token: string) => `whi:t:${token}`;
 
 async function postJSON<T>(url: string, body: unknown): Promise<T> {
   const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
@@ -49,6 +51,8 @@ export function ContributorFlow(props: ContributorViewProps) {
   const who = props.organiser ?? "them";
   const [screen, setScreen] = useState<Screen>("intro");
   const [qi, setQi] = useState(0);
+  const [mode, setMode] = useState<Mode>("talk");
+  const [answerMode, setAnswerMode] = useState<Record<string, Mode>>({});
   // Assume recording works (true almost everywhere) so the server render matches, then check in the browser.
   const recordable = useSyncExternalStore(noopSubscribe, canRecord, () => true);
   const [redoing, setRedoing] = useState(false);
@@ -57,15 +61,17 @@ export function ContributorFlow(props: ContributorViewProps) {
   const [secs, setSecs] = useState(0);
   const [levels, setLevels] = useState<number[]>(Array(12).fill(0.15));
   const [micError, setMicError] = useState<string | null>(null);
-  const [answered, setAnswered] = useState<Record<string, "uploading" | "uploaded" | "upload-failed" | "skipped">>({});
+  const [answered, setAnswered] = useState<Record<string, "uploading" | "uploaded" | "upload-failed" | "skipped" | "typed">>({});
   const [server, setServer] = useState<Record<string, ServerAnswer>>({});
   const [texts, setTexts] = useState<Record<string, string>>({});
   const [touched, setTouched] = useState<Record<string, boolean>>({});
   const touchedRef = useRef(touched);
   const recBtn = useRef<HTMLButtonElement>(null);
+  const answerModeRef = useRef(answerMode);
   useEffect(() => {
     touchedRef.current = touched;
-  }, [touched]);
+    answerModeRef.current = answerMode;
+  }, [touched, answerMode]);
   const [name, setName] = useState("");
   const [relationship, setRelationship] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -87,6 +93,19 @@ export function ContributorFlow(props: ContributorViewProps) {
       if (!sessionStorage.getItem(k)) {
         sessionStorage.setItem(k, "1");
         postJSON("/api/events", { name: "contributor_page_opened", token, visitor: v }).catch(() => {});
+      }
+      // Typed answers live on this phone until they're sent, so closing the tab loses nothing.
+      const draft = localStorage.getItem(draftKey(token));
+      if (draft) {
+        const d = JSON.parse(draft) as { texts?: Record<string, string>; modes?: Record<string, Mode> };
+        if (d.texts && Object.values(d.texts).some((t) => t.trim())) {
+          // localStorage only exists in the browser, so this has to happen after the first render.
+          // eslint-disable-next-line react-hooks/set-state-in-effect
+          setTexts(d.texts);
+          setTouched(Object.fromEntries(Object.keys(d.texts).map((k) => [k, true])));
+          setAnswerMode(d.modes ?? {});
+          setResumable(true);
+        }
       }
       const saved = localStorage.getItem(storeKey(token));
       if (saved) {
@@ -118,18 +137,34 @@ export function ContributorFlow(props: ContributorViewProps) {
     [],
   );
 
+  // One contribution per visit, even if two taps race to create it.
+  const pendingCid = useRef<Promise<string> | null>(null);
   const ensureContribution = useCallback(
-    async (mode: "talk" | "type") => {
-      if (cid) return cid;
-      const res = await postJSON<{ contributionId: string }>("/api/c/start", { token, mode, visitor: visitorId() });
-      setCid(res.contributionId);
-      try {
-        localStorage.setItem(storeKey(token), res.contributionId);
-      } catch {}
-      return res.contributionId;
+    (m: Mode) => {
+      if (cid) return Promise.resolve(cid);
+      pendingCid.current ??= postJSON<{ contributionId: string }>("/api/c/start", { token, mode: m, visitor: visitorId() })
+        .then((res) => {
+          setCid(res.contributionId);
+          try {
+            localStorage.setItem(storeKey(token), res.contributionId);
+          } catch {}
+          return res.contributionId;
+        })
+        .catch((e) => {
+          pendingCid.current = null;
+          throw e;
+        });
+      return pendingCid.current;
     },
     [cid, token],
   );
+
+  useEffect(() => {
+    const typed = Object.fromEntries(Object.entries(texts).filter(([k]) => answerMode[k] === "type"));
+    try {
+      if (Object.keys(typed).length) localStorage.setItem(draftKey(token), JSON.stringify({ texts: typed, modes: answerMode }));
+    } catch {}
+  }, [texts, answerMode, token]);
 
   // Poll for tidied answers on the review screen.
   const anyProcessing = Object.values(server).some((a) => a.status === "processing");
@@ -146,7 +181,7 @@ export function ContributorFlow(props: ContributorViewProps) {
       // Fill text boxes from the server unless the contributor has started editing.
       setTexts((prev) => {
         const next = { ...prev };
-        for (const [k, a] of Object.entries(fresh)) if (!touchedRef.current[k] && a.text !== null) next[k] = a.text;
+        for (const [k, a] of Object.entries(fresh)) if (!touchedRef.current[k] && a.text !== null && answerModeRef.current[k] !== "type") next[k] = a.text;
         return next;
       });
     };
@@ -226,7 +261,7 @@ export function ContributorFlow(props: ContributorViewProps) {
         if (!reduce) raf.current = requestAnimationFrame(animate);
       } catch (e) {
         const denied = e instanceof DOMException && (e.name === "NotAllowedError" || e.name === "SecurityError");
-        setMicError(denied ? "Your phone didn't let us use the microphone. You can allow it in your browser settings, or type your answers instead." : "We couldn't start recording on this device. You can type your answers instead.");
+        setMicError(denied ? "Your phone didn't let us use the microphone. You can allow it in your browser settings, or write this one instead." : "We couldn't start recording on this device, so you could write this one instead.");
       }
       return;
     }
@@ -236,7 +271,10 @@ export function ContributorFlow(props: ContributorViewProps) {
     try {
       const rec = await recorder.current!.stop();
       const contribution = await ensureContribution("talk");
-      if (rec.blob.size > 0) void upload(q.key, rec, contribution);
+      if (rec.blob.size > 0) {
+        setAnswerMode((m) => ({ ...m, [q.key]: "talk" }));
+        void upload(q.key, rec, contribution);
+      }
     } catch {
       setMicError("That recording didn't work. Please try once more.");
       setRecording(false);
@@ -249,10 +287,36 @@ export function ContributorFlow(props: ContributorViewProps) {
     if (recording) return;
     const q = questions[qi];
     setAnswered((s) => (s[q.key] === "uploaded" ? s : { ...s, [q.key]: "skipped" }));
+    if (modeFor(q.key) === "type") setTexts((t) => ({ ...t, [q.key]: "" }));
     advance();
   }
 
-  async function send(mode: "talk" | "type") {
+  function modeFor(key: string): Mode {
+    return answerMode[key] ?? (recordable ? mode : "type");
+  }
+
+  function switchMode(key: string, to: Mode) {
+    setMicError(null);
+    setAnswerMode((m) => ({ ...m, [key]: to }));
+  }
+
+  function begin(m: Mode) {
+    setMode(m);
+    setQi(0);
+    setScreen("q");
+    scrollTop();
+    if (m === "type") void ensureContribution("type").catch(() => {});
+  }
+
+  function nextTyped() {
+    const q = questions[qi];
+    const t = (texts[q.key] ?? "").trim();
+    setTouched((x) => ({ ...x, [q.key]: true }));
+    setAnswered((s) => ({ ...s, [q.key]: t ? "typed" : "skipped" }));
+    advance();
+  }
+
+  async function send() {
     setError(null);
     if (!name.trim()) return setError(`Add your name so ${who} knows who it's from.`);
     setSending(true);
@@ -265,6 +329,9 @@ export function ContributorFlow(props: ContributorViewProps) {
         answers: questions.map((q) => ({ questionKey: q.key, text: texts[q.key] ?? "" })),
       });
       recorder.current?.release();
+      try {
+        localStorage.removeItem(draftKey(token));
+      } catch {}
       setScreen("done");
       scrollTop();
     } catch (e) {
@@ -321,19 +388,20 @@ export function ContributorFlow(props: ContributorViewProps) {
               </div>
             ) : null}
             <div className="stack-sm" style={{ marginTop: 4 }}>
+              <h2 className="h3">There are three short questions. Would you rather talk or write?</h2>
               {recordable ? (
-                <>
-                  <button type="button" className="btn" onClick={() => { setQi(0); setScreen("q"); scrollTop(); }}>
-                    <MicIcon color="var(--paper-text)" /> Talk it through
-                  </button>
-                  <p className="soft" style={{ fontSize: 15, lineHeight: "21px" }}>
-                    We&apos;ll ask three short questions and record your answers so we can write them out for {who}. You&apos;ll read them before anything is sent.
-                  </p>
-                </>
+                <button type="button" className="btn" onClick={() => begin("talk")}>
+                  <MicIcon color="var(--paper-text)" /> Talk it through
+                </button>
               ) : null}
-              <button type="button" className={recordable ? "btn2" : "btn"} onClick={() => { setScreen("type"); scrollTop(); }}>
-                I&apos;d rather type it
+              <button type="button" className={recordable ? "btn2" : "btn"} onClick={() => begin("type")}>
+                I&apos;d rather write it
               </button>
+              <p className="soft" style={{ fontSize: 15, lineHeight: "21px" }}>
+                {recordable
+                  ? `Talking is quickest. We ask one question at a time, and you'll read everything before ${who} sees it. You can switch to writing for any question.`
+                  : `We ask one question at a time, and you'll read everything before ${who} sees it.`}
+              </p>
             </div>
           </div>
         )}
@@ -343,48 +411,80 @@ export function ContributorFlow(props: ContributorViewProps) {
             <span className="label">Question {qi + 1} of {questions.length}</span>
             <h1 className="display" style={{ fontSize: 46, lineHeight: "43px" }}>{q.text}</h1>
             <p className="soft">{q.hint}</p>
-            <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 14, padding: "12px 0 4px" }}>
-              <div className={`wave ${recording ? "" : "idle"}`} aria-hidden>
-                {levels.map((l, i) => (
-                  <span key={i} style={recording ? { transform: `scaleY(${l})` } : undefined} />
-                ))}
-              </div>
-              <span className="num timer" aria-live="off" style={{ visibility: recording ? "visible" : "hidden" }}>
-                {Math.floor(secs / 60)}:{String(secs % 60).padStart(2, "0")}
-              </span>
-              <button ref={recBtn} type="button" className={`rec-btn ${recording ? "recording" : ""}`} onClick={toggleRecord} aria-label={recording ? "I'm done with this answer" : "Start recording your answer"}>
-                {recording ? <span className="rec-stop" /> : <MicIcon size={34} color="var(--paper-text)" />}
-              </button>
-              <p className="soft" style={{ textAlign: "center", maxWidth: 300, fontSize: 15, lineHeight: "21px" }}>
-                {recording
-                  ? "Tap the square when you've finished, and we'll move on to the next question."
-                  : qi === 0 && !redoing && !answered[q.key]
-                    ? "Tap the microphone and answer out loud. Your phone will ask to use the microphone, and we only record while the button is red."
-                    : "Tap the microphone when you're ready to answer."}
-              </p>
-              {micError ? (
-                <div className="stack-sm" style={{ width: "100%" }}>
-                  <p className="field-error" role="alert">{micError}</p>
-                  <button type="button" className="btn2" onClick={() => setScreen("type")}>Type my answers instead</button>
+            {modeFor(q.key) === "talk" ? (
+              <>
+                <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 14, padding: "12px 0 4px" }}>
+                  <div className={`wave ${recording ? "" : "idle"}`} aria-hidden>
+                    {levels.map((l, i) => (
+                      <span key={i} style={recording ? { transform: `scaleY(${l})` } : undefined} />
+                    ))}
+                  </div>
+                  <span className="num timer" aria-live="off" style={{ visibility: recording ? "visible" : "hidden" }}>
+                    {Math.floor(secs / 60)}:{String(secs % 60).padStart(2, "0")}
+                  </span>
+                  <button ref={recBtn} type="button" className={`rec-btn ${recording ? "recording" : ""}`} onClick={toggleRecord} aria-label={recording ? "I'm done with this answer" : "Start recording your answer"}>
+                    {recording ? <span className="rec-stop" /> : <MicIcon size={34} color="var(--paper-text)" />}
+                  </button>
+                  <p className="soft" style={{ textAlign: "center", maxWidth: 300, fontSize: 15, lineHeight: "21px" }}>
+                    {recording
+                      ? "Tap the square when you've finished, and we'll move on to the next question."
+                      : !Object.values(answered).some((a) => a === "uploaded" || a === "uploading")
+                        ? "Tap the microphone and answer out loud. Your phone will ask to use the microphone, and we only record while the button is red."
+                        : "Tap the microphone when you're ready to answer."}
+                  </p>
+                  {micError ? (
+                    <div className="stack-sm" style={{ width: "100%" }}>
+                      <p className="field-error" role="alert">{micError}</p>
+                    </div>
+                  ) : null}
                 </div>
-              ) : null}
-            </div>
-            {!recording ? (
-              <button type="button" className="link-btn quiet" style={{ alignSelf: "center" }} onClick={skip}>
-                Skip this question
-              </button>
-            ) : null}
+                {!recording ? (
+                  <div className="stack-sm" style={{ alignItems: "center" }}>
+                    <button type="button" className="link-btn" onClick={() => switchMode(q.key, "type")}>I&apos;d rather write this one</button>
+                    <button type="button" className="link-btn quiet" onClick={skip}>Skip this question</button>
+                  </div>
+                ) : null}
+              </>
+            ) : (
+              <>
+                <label className="sr-only" htmlFor={`t-${q.key}`}>{q.text}</label>
+                <textarea
+                  id={`t-${q.key}`}
+                  className="textarea"
+                  rows={6}
+                  value={texts[q.key] ?? ""}
+                  onChange={(e) => setTexts((t) => ({ ...t, [q.key]: e.target.value }))}
+                  autoFocus
+                />
+                <button type="button" className="btn" onClick={nextTyped}>
+                  {qi >= questions.length - 1 || redoing ? "That's everything" : "Next question"}
+                </button>
+                <div className="stack-sm" style={{ alignItems: "center" }}>
+                  {recordable ? <button type="button" className="link-btn" onClick={() => switchMode(q.key, "talk")}>I&apos;d rather say this one out loud</button> : null}
+                  <button type="button" className="link-btn quiet" onClick={skip}>Skip this question</button>
+                </div>
+              </>
+            )}
           </div>
         )}
 
         {screen === "review" && (
           <div className="stack">
             <h1 className="display h1">Here&apos;s what {who} will see.</h1>
-            <p>We&apos;ve tidied up your answers without changing what you said, so read them over and fix anything before it&apos;s sent.</p>
+            <p>
+              {questions.some((x) => modeFor(x.key) === "talk" && server[x.key]?.status === "ready")
+                ? "We've written out what you said and taken out the ums and repeats, nothing more. Change anything you like before it's sent."
+                : "Read it over and change anything you like before it's sent."}
+            </p>
             {questions.map((x, i) => {
               const up = answered[x.key];
               const sv: ServerAnswer | undefined = server[x.key];
-              const status: string = up === "uploading" ? "uploading" : up === "upload-failed" ? "upload-failed" : sv?.status ?? (up === "skipped" || !up ? "none" : "processing");
+              const typed = modeFor(x.key) === "type" || (!sv && !!(texts[x.key] ?? "").trim());
+              const status: string = typed
+                ? (texts[x.key] ?? "").trim() ? "typed" : "none"
+                : up === "uploading" ? "uploading" : up === "upload-failed" ? "upload-failed" : sv?.status ?? (up === "skipped" || !up ? "none" : "processing");
+              const exact = sv?.exact?.trim();
+              const showExact = status === "ready" && exact && exact !== (texts[x.key] ?? "").trim();
               return (
                 <div key={x.key} className="napkin">
                   <label className="napkin-q" htmlFor={`a-${x.key}`}>{x.text}</label>
@@ -413,6 +513,19 @@ export function ContributorFlow(props: ContributorViewProps) {
                         }}
                         style={{ fontWeight: 500 }}
                       />
+                      {showExact ? (
+                        <button
+                          type="button"
+                          className="link-btn quiet"
+                          style={{ fontSize: 15 }}
+                          onClick={() => {
+                            setTexts((t) => ({ ...t, [x.key]: exact }));
+                            setTouched((t) => ({ ...t, [x.key]: true }));
+                          }}
+                        >
+                          Use my exact words instead
+                        </button>
+                      ) : null}
                     </>
                   )}
                   <button
@@ -422,7 +535,7 @@ export function ContributorFlow(props: ContributorViewProps) {
                     disabled={status === "uploading"}
                     onClick={() => { setQi(i); setRedoing(true); setScreen("q"); scrollTop(); }}
                   >
-                    {status === "none" ? "Answer it now" : "Record this one again"}
+                    {status === "none" ? "Answer it now" : typed ? "Go back to this question" : "Record this one again"}
                   </button>
                 </div>
               );
@@ -439,35 +552,7 @@ export function ContributorFlow(props: ContributorViewProps) {
             </div>
             {anyProcessing ? <p className="soft small">If you send it now, anything still being written out will follow on its own.</p> : null}
             {error ? <p className="field-error" role="alert">{error}</p> : null}
-            <button type="button" className="btn" disabled={sending || anyUploading} onClick={() => send("talk")}>
-              {sending ? "Sending…" : `Send it to ${who}`}
-            </button>
-          </div>
-        )}
-
-        {screen === "type" && (
-          <div className="stack">
-            <button type="button" className="link-btn" onClick={() => setScreen("intro")}>← Back</button>
-            <h1 className="display h1">Three quick questions</h1>
-            <p className="soft">Answer as many as you like, and a couple of sentences each is plenty.</p>
-            {questions.map((x) => (
-              <div key={x.key}>
-                <label className="label" htmlFor={`t-${x.key}`} style={{ textTransform: "none", letterSpacing: 0, fontSize: 16, lineHeight: "22px", color: "var(--cobalt)" }}>{x.text}</label>
-                <textarea id={`t-${x.key}`} className="textarea" rows={4} value={texts[x.key] ?? ""} onChange={(e) => setTexts((t) => ({ ...t, [x.key]: e.target.value }))} />
-              </div>
-            ))}
-            <div className="grid-2">
-              <div>
-                <label className="label" htmlFor="t-name">Your name</label>
-                <input id="t-name" className="input" value={name} onChange={(e) => setName(e.target.value)} autoComplete="given-name" maxLength={60} />
-              </div>
-              <div>
-                <label className="label" htmlFor="t-rel">How you know {props.honoree}</label>
-                <input id="t-rel" className="input" value={relationship} onChange={(e) => setRelationship(e.target.value)} maxLength={80} />
-              </div>
-            </div>
-            {error ? <p className="field-error" role="alert">{error}</p> : null}
-            <button type="button" className="btn" disabled={sending} onClick={() => send("type")}>
+            <button type="button" className="btn" disabled={sending || anyUploading} onClick={() => send()}>
               {sending ? "Sending…" : `Send it to ${who}`}
             </button>
           </div>
@@ -514,7 +599,7 @@ export function ContributorFlow(props: ContributorViewProps) {
               className="btn"
               onClick={() => {
                 try { localStorage.removeItem(storeKey(token)); } catch {}
-                setCid(null); setServer({}); setAnswered({}); setTexts({}); setTouched({}); setResumable(false);
+                pendingCid.current = null; setCid(null); setServer({}); setAnswered({}); setTexts({}); setTouched({}); setAnswerMode({}); setResumable(false);
                 setScreen("intro");
               }}
             >

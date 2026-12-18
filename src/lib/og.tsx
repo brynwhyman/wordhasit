@@ -24,7 +24,9 @@ function loadFonts() {
  */
 export async function matchbookCard(opts: { headline: string; sub?: string; matchTop?: string; matchStrip?: string }) {
   const len = opts.headline.length;
-  const size = len > 44 ? 76 : len > 30 ? 88 : 100;
+  const size = len > 56 ? 66 : len > 44 ? 76 : len > 30 ? 88 : 100;
+  // Long descriptions would push the card off the bottom, so cut at a word boundary.
+  const sub = opts.sub && opts.sub.length > 130 ? `${opts.sub.slice(0, 130).replace(/\s+\S*$/, "")}…` : opts.sub;
   return new ImageResponse(
     (
       <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", gap: 64, padding: "0 72px", background: T.paper, fontFamily: "Schibsted Grotesk", color: T.ink }}>
@@ -50,7 +52,7 @@ export async function matchbookCard(opts: { headline: string; sub?: string; matc
           <div style={{ display: "flex", fontFamily: "Big Shoulders", fontWeight: 900, fontSize: size, lineHeight: 0.9, color: T.cobalt, textTransform: "uppercase", textShadow: `5px 5px 0 ${T.butter}` }}>
             {opts.headline}
           </div>
-          {opts.sub ? <div style={{ display: "flex", fontSize: 34, lineHeight: 1.3, fontWeight: 500 }}>{opts.sub}</div> : null}
+          {sub ? <div style={{ display: "flex", fontSize: 32, lineHeight: 1.3, fontWeight: 500 }}>{sub}</div> : null}
           <div style={{ display: "flex", fontSize: 24, fontWeight: 700, letterSpacing: 2, textTransform: "uppercase", color: T.inkSoft }}>{siteHost()}</div>
         </div>
       </div>
