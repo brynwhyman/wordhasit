@@ -48,16 +48,16 @@ Wedding season peaks April to September, and searches for speech help start four
 
 | Date | Title | Keyword | Tags |
 | --- | --- | --- | --- |
-| 2027-02-16 | Best man speech structure, minute by minute | best man speech structure | best-man, writing |
-| 2027-02-23 | Mother of the groom speech: what to say | mother of the groom speech | family-speeches |
-| 2027-03-02 | How to end a wedding speech | how to end a wedding speech | writing, on-the-day |
-| 2027-03-09 | Joint maid of honour speech: how to split it | joint maid of honour speech | maid-of-honour, writing |
-| 2027-03-16 | Brother of the groom speech ideas | brother of the groom speech | family-speeches, best-man |
-| 2027-03-23 | Giving a speech at a same-sex wedding: what changes and what doesn't | speech for same sex wedding | writing, etiquette |
-| 2027-03-30 | How to mention someone who has died in a wedding speech | mention someone who died in wedding speech | writing, family-speeches |
-| 2027-04-06 | Best man speech when you've got nothing funny to say | best man speech not funny | best-man, writing |
-| 2027-04-13 | How far ahead to start your wedding speech | when to start writing wedding speech | writing, collecting-stories |
-| 2027-04-20 | Maid of honour speech for a best friend you met as adults | maid of honour speech best friend | maid-of-honour |
+| 2027-03-09 | Best man speech structure, minute by minute | best man speech structure | best-man, writing |
+| 2027-03-16 | Mother of the groom speech: what to say | mother of the groom speech | family-speeches |
+| 2027-03-23 | How to end a wedding speech | how to end a wedding speech | writing, on-the-day |
+| 2027-03-30 | Joint maid of honour speech: how to split it | joint maid of honour speech | maid-of-honour, writing |
+| 2027-04-06 | Brother of the groom speech ideas | brother of the groom speech | family-speeches, best-man |
+| 2027-04-13 | Giving a speech at a same-sex wedding: what changes and what doesn't | speech for same sex wedding | writing, etiquette |
+| 2027-04-20 | How to mention someone who has died in a wedding speech | mention someone who died in wedding speech | writing, family-speeches |
+| 2027-04-27 | Best man speech when you've got nothing funny to say | best man speech not funny | best-man, writing |
+| 2027-05-04 | How far ahead to start your wedding speech | when to start writing wedding speech | writing, collecting-stories |
+| 2027-05-11 | Maid of honour speech for a best friend you met as adults | maid of honour speech best friend | maid-of-honour |
 
 ## Automating it
 
