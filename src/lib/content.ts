@@ -40,6 +40,16 @@ export const TAGS: Record<string, { name: string; description: string }> = {
   "etiquette": { name: "Etiquette", description: "Who speaks when, and what's expected." },
 };
 
+/**
+ * Front matter dates come back from YAML as Date objects (2027-01-05 becomes
+ * midnight UTC), or as strings when quoted. Normalise both to YYYY-MM-DD.
+ */
+export function isoDay(value: unknown): string | undefined {
+  if (value instanceof Date) return Number.isNaN(value.getTime()) ? undefined : value.toISOString().slice(0, 10);
+  if (typeof value === "string" && /^\d{4}-\d{2}-\d{2}/.test(value)) return value.slice(0, 10);
+  return undefined;
+}
+
 function readDir(kind: "guides" | "blog" | "speeches"): Doc[] {
   const dir = path.join(ROOT, kind);
   if (!fs.existsSync(dir)) return [];
@@ -53,8 +63,8 @@ function readDir(kind: "guides" | "blog" | "speeches"): Doc[] {
         slug: (data.slug as string) ?? f.replace(/\.md$/, ""),
         title: data.title,
         description: data.description,
-        date: String(data.date ?? "2026-12-01").slice(0, 10),
-        updated: data.updated ? String(data.updated).slice(0, 10) : undefined,
+        date: isoDay(data.date) ?? "2026-12-01",
+        updated: isoDay(data.updated),
         html,
         words: content.split(/\s+/).filter(Boolean).length,
         steps: data.steps,
