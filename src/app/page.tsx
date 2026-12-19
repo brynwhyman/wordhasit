@@ -30,8 +30,8 @@ export default function Home() {
         }}
       />
       <section className="wrap" style={{ minHeight: "calc(100svh - 58px)", display: "flex", flexDirection: "column", justifyContent: "center", gap: 26, padding: "24px 16px 32px" }}>
-        <h1 className="display hero overprint">Get their friends in on your wedding speech.</h1>
-        <p className="lede">Send one link to the group chat, friends add a story or two, and we&apos;ll help you turn them into a speech in your own voice.</p>
+        <h1 className="display hero overprint">Get everyone in on your wedding speech.</h1>
+        <p className="lede">Send one link to the group chat, their friends and family add a story or two, and we&apos;ll help you turn them into a speech in your own voice.</p>
         <MatchbookPile />
         <div className="stack-sm">
           <a className="btn" href="#start">Try it now — it&apos;s free</a>
