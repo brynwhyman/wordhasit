@@ -5,6 +5,8 @@ import type { Project } from "./db/schema";
 import { storage } from "./storage";
 import { transcriber } from "./transcribe";
 import { tidyTranscript } from "./writing/speech";
+import { basicTidy } from "./writing/honesty";
+import { env } from "./env";
 import { release, reserve } from "./rate-limit";
 import { possessive, questionsFor, ROLE_LABEL } from "./copy";
 import { daysUntil, formatWeddingDate } from "./dates";
@@ -55,8 +57,8 @@ export function contributorView(project: Project) {
   };
 }
 
-/** Seconds of audio the site will send for transcription in one day: about $2 at Deepgram's rate. */
-const AUDIO_SECONDS_PER_DAY = 400 * 60;
+/** Seconds of audio the site will send for transcription in one day: under $9 at Deepgram's rate. */
+const AUDIO_SECONDS_PER_DAY = 2000 * 60;
 const AUDIO_BUDGET_KEY = "budget:audio-seconds";
 /** Opus can go as low as 6 kbps, which is 750 bytes a second; nothing real is smaller. */
 const WORST_BYTES_PER_SECOND = 750;
@@ -94,7 +96,10 @@ export async function processAnswer(answerId: string): Promise<void> {
       return;
     }
     const raw = result.text;
-    const { text } = await tidyTranscript(answer.questionText, raw);
+    // Contributors answer before anyone has paid, so by default the clean-up is
+    // free: strip ums, stutters and repeats and keep every other word. Set
+    // TIDY_WITH_CLAUDE=true to have Claude do a light tidy instead (about 2–3 cents an answer).
+    const text = env.tidyWithClaude ? (await tidyTranscript(answer.questionText, raw)).text : basicTidy(raw);
     // Only write if this is still the current recording for the question.
     await db
       .update(schema.answers)

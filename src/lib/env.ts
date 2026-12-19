@@ -42,6 +42,7 @@ export const env = {
 
   llmProvider: read("LLM_PROVIDER"), // "anthropic" | "claude-cli"
   anthropicApiKey: read("ANTHROPIC_API_KEY"),
+  tidyWithClaude: read("TIDY_WITH_CLAUDE") === "true",
   anthropicModel: read("ANTHROPIC_MODEL") ?? "claude-opus-5-5",
   claudeCliPath: read("CLAUDE_CLI_PATH") ?? "claude",
 

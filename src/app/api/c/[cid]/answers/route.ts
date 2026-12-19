@@ -48,7 +48,7 @@ export async function POST(req: Request, ctx: RouteContext<"/api/c/[cid]/answers
   // Typed answers cost nothing and stay open.
   const capped = "We've had a lot of recordings today. Please type this answer instead.";
   if (!(await allowKey(`answers:${project.id}`, 60, 86_400))) return NextResponse.json({ error: capped }, { status: 429 });
-  if (!(await allowKey("answers:all", 200, 86_400))) return NextResponse.json({ error: capped }, { status: 429 });
+  if (!(await allowKey("answers:all", 1000, 86_400))) return NextResponse.json({ error: capped }, { status: 429 });
 
   // Only audio from the browser's recorder. The type is the browser's claim, so we keep just the base type.
   const mime = (audio.type || "audio/webm").split(";")[0].trim().toLowerCase();
