@@ -4,7 +4,7 @@ import { llm } from "../llm";
 import type { CueCard, DraftSections, RoomFlag, SectionKey } from "./types";
 import { CUE_CARD_SYSTEM, DRAFT_SYSTEM, ROOM_CHECK_SYSTEM, SECTION_SYSTEM, TIDY_SYSTEM, tidyPrompt } from "./prompts";
 import { addedWords, basicTidy, removedShare, styleProblems, unsupportedNames, withinLength } from "./honesty";
-import { countWords, targetWords, ROLE_LABEL } from "../copy";
+import { countWords, targetWords, roleLabel } from "../copy";
 import type { Role, Tone } from "../db/schema";
 import { randomId } from "../ids";
 
@@ -19,6 +19,7 @@ export type StoryInput = {
 export type SpeechInput = {
   organiserName: string | null;
   role: Role;
+  roleLabel?: string | null;
   honoree: string;
   partner: string | null;
   weddingDate: string | null;
@@ -86,7 +87,7 @@ ${s.text}
     .join("\n\n");
   return `THE SPEECH
 Speaker (organiser): ${input.organiserName?.trim() || "[the speaker's name was not given]"}
-Speaker's role: ${ROLE_LABEL[input.role]}
+Speaker's role: ${roleLabel(input.role, input.roleLabel)}
 Honoree: ${input.honoree}
 Partner: ${input.partner?.trim() || "[not given]"}
 Wedding date: ${input.weddingDate ?? "[not given]"}

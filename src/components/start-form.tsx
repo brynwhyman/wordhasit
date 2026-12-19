@@ -2,7 +2,7 @@
 
 import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { ROLES, inviteMessage, shortLink } from "@/lib/copy";
+import { MAX_INVITE_INTRO, ROLES, inviteIntro, shortLink } from "@/lib/copy";
 import type { Role } from "@/lib/db/schema";
 import { claimProjectAction, createProjectAction, trackInviteAction } from "@/app/actions/organiser";
 import { useToast } from "./toast";
@@ -27,6 +27,9 @@ export function StartForm({ variant = "home", initial = {}, source = "direct", r
   const toast = useToast();
   const [name, setName] = useState(initial.honoreeName ?? "");
   const [role, setRole] = useState<Role>(initial.role ?? "maid-of-honour");
+  const [customRole, setCustomRole] = useState("");
+  // Null until the organiser types in the message; until then it keeps rewriting itself.
+  const [intro, setIntro] = useState<string | null>(null);
   const [partner, setPartner] = useState(initial.partnerName ?? "");
   const [date, setDate] = useState(initial.weddingDate ?? "");
   const [me, setMe] = useState(initial.organiserName ?? "");
@@ -37,15 +40,16 @@ export function StartForm({ variant = "home", initial = {}, source = "direct", r
   const full = variant !== "home";
   const late = variant === "late" || isLate(date);
 
-  const preview = useMemo(
-    () => inviteMessage({ role, honoree: name || "them", link: shortLink(host, `${(name || "speech").toLowerCase().replace(/[^a-z]/g, "") || "speech"}-…`), late }),
-    [role, name, host, late],
-  );
+  const suggested = useMemo(() => inviteIntro({ role, honoree: name || "them", late }), [role, name, late]);
+  const linkPreview = shortLink(host, `${(name || "speech").toLowerCase().replace(/[^a-z]/g, "") || "speech"}-…`);
+  const edited = intro !== null && intro.trim() !== suggested;
 
   async function create() {
     const res = await createProjectAction({
       honoreeName: name,
       role,
+      roleLabel: role === "other" ? customRole : null,
+      inviteIntro: edited ? intro : null,
       partnerName: partner || null,
       weddingDate: date || null,
       organiserName: me || null,
@@ -60,6 +64,14 @@ export function StartForm({ variant = "home", initial = {}, source = "direct", r
     setError(null);
     if (!name.trim()) {
       setError("Add the name of the person the speech is for.");
+      return;
+    }
+    if (role === "other" && !customRole.trim()) {
+      setError("Tell us what you are to them, like bridesmaid or officiant.");
+      return;
+    }
+    if (intro !== null && !intro.trim()) {
+      setError("Your message is empty, so write a line or tap “Use our wording”.");
       return;
     }
     const creating = create();
@@ -165,6 +177,13 @@ export function StartForm({ variant = "home", initial = {}, source = "direct", r
             </button>
           ))}
         </div>
+        {role === "other" ? (
+          <div style={{ marginTop: 12 }}>
+            <label className="label" htmlFor="custom-role">What are you to them?</label>
+            <input id="custom-role" className="input" value={customRole} onChange={(e) => setCustomRole(e.target.value)} autoComplete="off" autoCapitalize="sentences" maxLength={40} />
+            <p className="field-hint">Bridesmaid, groomsman, officiant or cousin all work.</p>
+          </div>
+        ) : null}
       </div>
       {full ? (
         <>
@@ -184,8 +203,23 @@ export function StartForm({ variant = "home", initial = {}, source = "direct", r
         </>
       ) : null}
       <div>
-        <span className="label">Your message to the group chat</span>
-        <div className="message-box" aria-live="polite">{preview}</div>
+        <label className="label" htmlFor="invite-intro">Your message to the group chat</label>
+        <textarea
+          id="invite-intro"
+          className="textarea"
+          rows={5}
+          maxLength={MAX_INVITE_INTRO}
+          value={intro ?? suggested}
+          onChange={(e) => setIntro(e.target.value)}
+        />
+        <p className="field-hint">
+          Change it however you like, and we&apos;ll add your link to the end: {linkPreview}
+        </p>
+        {edited ? (
+          <button type="button" className="link-btn quiet small" onClick={() => setIntro(null)}>
+            Use our wording
+          </button>
+        ) : null}
       </div>
       {error ? <p className="field-error" role="alert">{error}</p> : null}
       <button type="button" className="btn" onClick={onSend} disabled={pending}>

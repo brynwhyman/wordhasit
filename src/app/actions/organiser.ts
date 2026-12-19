@@ -9,7 +9,7 @@ import { createProject, deleteProject, isUnlocked, latestDraft, loadStories, min
 import { track } from "@/lib/analytics";
 import { allow } from "@/lib/rate-limit";
 import { env } from "@/lib/env";
-import { inviteMessage, isRole, nudgeMessage, shortLink } from "@/lib/copy";
+import { inviteMessage, isRole, MAX_INVITE_INTRO, nudgeMessage, shortLink } from "@/lib/copy";
 import { daysUntil, isLate } from "@/lib/dates";
 import { TooManyLinks, redeemMagicLink, safeRedirect, sendMagicLink, signOut, startSession } from "@/lib/auth";
 import { sendEmail } from "@/lib/email/send";
@@ -27,6 +27,8 @@ const dateSchema = z
 const CreateSchema = z.object({
   honoreeName: z.string().trim().min(1, "Add the name of the person the speech is for.").max(60),
   role: z.string().refine(isRole, "Pick your role."),
+  roleLabel: z.string().trim().max(40, "Keep your role to a few words.").optional().nullable(),
+  inviteIntro: z.string().trim().max(MAX_INVITE_INTRO, "Your message is a bit long for a group chat, so try trimming it.").optional().nullable(),
   partnerName: z.string().trim().max(60).optional().nullable(),
   weddingDate: dateSchema,
   organiserName: z.string().trim().max(60).optional().nullable(),
@@ -41,6 +43,7 @@ export async function createProjectAction(input: z.input<typeof CreateSchema>): 
   const parsed = CreateSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? "Something's missing." };
   const d = parsed.data;
+  if (d.role === "other" && !d.roleLabel) return { ok: false, error: "Tell us what you are to them, like bridesmaid or officiant." };
   let sourceProjectId: string | null = null;
   let source: ProjectSource = d.source ?? "direct";
   if (d.ref) {
@@ -54,6 +57,8 @@ export async function createProjectAction(input: z.input<typeof CreateSchema>): 
   const project = await createProject({
     honoreeName: d.honoreeName,
     role: d.role as never,
+    roleLabel: d.roleLabel,
+    inviteIntro: d.inviteIntro,
     partnerName: d.partnerName,
     weddingDate: d.weddingDate || null,
     organiserName: d.organiserName,
@@ -63,7 +68,7 @@ export async function createProjectAction(input: z.input<typeof CreateSchema>): 
   await track("project_created", { projectId: project.id, props: { source, role: project.role, from_project: sourceProjectId } });
   const link = `${env.appUrl}/p/${project.contributorToken}`;
   const late = isLate(project.weddingDate);
-  return { ok: true, projectId: project.id, link, message: inviteMessage({ role: project.role, honoree: project.honoreeName, link: shortLink(env.appUrl, project.contributorToken), late }), late };
+  return { ok: true, projectId: project.id, link, message: inviteMessage({ role: project.role, honoree: project.honoreeName, link: shortLink(env.appUrl, project.contributorToken), late, intro: project.inviteIntro }), late };
 }
 
 export async function trackInviteAction(projectId: string, how: "copied" | "shared") {

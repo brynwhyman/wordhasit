@@ -11,9 +11,16 @@ export const ROLES: { value: Role; label: string }[] = [
   { value: "parent", label: "Parent" },
   { value: "sibling", label: "Sibling" },
   { value: "friend", label: "Friend" },
+  { value: "other", label: "Other" },
 ];
 
 export const ROLE_LABEL: Record<Role, string> = Object.fromEntries(ROLES.map((r) => [r.value, r.label])) as Record<Role, string>;
+
+/** The speaker's role in words, using what they typed when they picked "Other". */
+export function roleLabel(role: Role, custom?: string | null): string {
+  if (role === "other") return custom?.trim() || "Friend of the couple";
+  return ROLE_LABEL[role];
+}
 
 export function isRole(v: unknown): v is Role {
   return typeof v === "string" && ROLES.some((r) => r.value === v);
@@ -46,8 +53,8 @@ export function shortLink(appUrl: string, token: string): string {
   return `${appUrl.replace(/^https?:\/\//, "")}/p/${token}`;
 }
 
-/** The group-chat message that writes itself on the homepage and in the free tool. */
-export function inviteMessage(opts: { role: Role; honoree: string; link: string; late?: boolean }): string {
+/** The group-chat message that writes itself on the homepage and in the free tool, up to the link. */
+export function inviteIntro(opts: { role: Role; honoree: string; late?: boolean }): string {
   const nm = opts.honoree.trim() || "them";
   const what =
     opts.role === "maid-of-honour"
@@ -56,13 +63,19 @@ export function inviteMessage(opts: { role: Role; honoree: string; link: string;
         ? `the best man speech for ${nm}`
         : opts.role === "parent"
           ? `a speech at ${possessive(nm)} wedding as their parent`
-          : opts.role === "sibling"
-            ? `a speech at ${possessive(nm)} wedding`
-            : `a speech at ${possessive(nm)} wedding`;
+          : `a speech at ${possessive(nm)} wedding`;
   if (opts.late) {
-    return `Hey, I'm giving ${what} this week and I'd really love a story from you. Funny, sweet or mildly embarrassing all work, and it only takes a couple of minutes: ${opts.link}`;
+    return `Hey, I'm giving ${what} this week and I'd really love a story from you. Funny, sweet or mildly embarrassing all work, and it only takes a couple of minutes:`;
   }
-  return `Hey all, I'm giving ${what} and I'd love your help. If you've got a story, whether it's funny, sweet or mildly embarrassing, could you add it here? It only takes a couple of minutes: ${opts.link}`;
+  return `Hey all, I'm giving ${what} and I'd love your help. If you've got a story, whether it's funny, sweet or mildly embarrassing, could you add it here? It only takes a couple of minutes:`;
+}
+
+export const MAX_INVITE_INTRO = 600;
+
+/** The whole message. A custom intro, if the organiser wrote one, replaces ours; the link always goes last. */
+export function inviteMessage(opts: { role: Role; honoree: string; link: string; late?: boolean; intro?: string | null }): string {
+  const intro = opts.intro?.trim() || inviteIntro(opts);
+  return `${intro} ${opts.link}`;
 }
 
 export type Question = { key: string; text: string; hint: string };

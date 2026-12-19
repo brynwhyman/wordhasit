@@ -11,6 +11,8 @@ import { MIN_STORIES, MIN_STORIES_LATE } from "./copy";
 export async function createProject(input: {
   honoreeName: string;
   role: Role;
+  roleLabel?: string | null;
+  inviteIntro?: string | null;
   partnerName?: string | null;
   weddingDate?: string | null;
   organiserName?: string | null;
@@ -31,6 +33,8 @@ export async function createProject(input: {
           creatorSecretHash: sha256(secret),
           honoreeName: input.honoreeName.trim().slice(0, 60),
           role: input.role,
+          roleLabel: input.role === "other" ? input.roleLabel?.trim().slice(0, 40) || null : null,
+          inviteIntro: input.inviteIntro?.trim() || null,
           partnerName: input.partnerName?.trim().slice(0, 60) || null,
           weddingDate: input.weddingDate || null,
           organiserName: input.organiserName?.trim().slice(0, 60) || null,

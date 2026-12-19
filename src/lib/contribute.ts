@@ -8,7 +8,7 @@ import { tidyTranscript } from "./writing/speech";
 import { basicTidy } from "./writing/honesty";
 import { env } from "./env";
 import { release, reserve } from "./rate-limit";
-import { possessive, questionsFor, ROLE_LABEL } from "./copy";
+import { possessive, questionsFor, roleLabel } from "./copy";
 import { daysUntil, formatWeddingDate } from "./dates";
 
 export const UNCLAIMED_DAYS = 7;
@@ -52,7 +52,7 @@ export function contributorView(project: Project) {
     intro: `${dateLine} Only ${org ?? "the person writing the speech"} will see what you share.`,
     organiser: org,
     honoree: project.honoreeName,
-    roleLabel: ROLE_LABEL[project.role],
+    roleLabel: roleLabel(project.role, project.roleLabel),
     questions: questionsFor(project.role, project.honoreeName, project.partnerName),
   };
 }

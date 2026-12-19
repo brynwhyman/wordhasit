@@ -26,7 +26,7 @@ export default async function Dashboard({ params, searchParams }: PageProps<"/pr
   const min = minStoriesFor(project);
   const usable = stories.filter((s) => !s.skipped).length;
   const link = `${env.appUrl}/p/${project.contributorToken}`;
-  const message = inviteMessage({ role: project.role, honoree: project.honoreeName, link: shortLink(env.appUrl, project.contributorToken), late });
+  const message = inviteMessage({ role: project.role, honoree: project.honoreeName, link: shortLink(env.appUrl, project.contributorToken), late, intro: project.inviteIntro });
   const questions = questionsFor(project.role, project.honoreeName, project.partnerName);
   const qLabel = (key: string, fallback: string) => questions.find((q) => q.key === key)?.text ?? fallback;
   const unlocked = isUnlocked(project);

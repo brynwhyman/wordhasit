@@ -16,6 +16,7 @@ export async function speechInputFor(project: Project): Promise<SpeechInput> {
   return {
     organiserName: project.organiserName,
     role: project.role,
+    roleLabel: project.roleLabel,
     honoree: project.honoreeName,
     partner: project.partnerName,
     weddingDate: project.weddingDate,

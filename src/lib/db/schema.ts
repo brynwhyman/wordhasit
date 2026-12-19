@@ -12,7 +12,7 @@ import {
   uniqueIndex,
 } from "drizzle-orm/pg-core";
 
-export type Role = "maid-of-honour" | "best-man" | "parent" | "sibling" | "friend";
+export type Role = "maid-of-honour" | "best-man" | "parent" | "sibling" | "friend" | "other";
 export type Tone = "funny" | "balanced" | "heartfelt";
 export type ProjectSource = "direct" | "contributor" | "tool-ask" | "tool-questions" | "guide" | "keepsake" | "post-wedding";
 
@@ -70,6 +70,10 @@ export const projects = pgTable("projects", {
   /** "wedding" for v1; kept so other occasions can be added without a migration. */
   occasion: text("occasion").notNull().default("wedding"),
   role: text("role").$type<Role>().notNull(),
+  /** What the organiser typed when none of the role chips fit ("Bridesmaid", "Officiant"). Only set when role is "other". */
+  roleLabel: text("role_label"),
+  /** The organiser's own wording for the group-chat message; the link is always added after it. */
+  inviteIntro: text("invite_intro"),
   honoreeName: text("honoree_name").notNull(),
   partnerName: text("partner_name"),
   weddingDate: date("wedding_date"),
