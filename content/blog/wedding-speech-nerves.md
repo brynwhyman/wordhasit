@@ -1,7 +1,7 @@
 ---
 title: How to calm your nerves before a wedding speech
 description: Practical ways to handle nerves before a wedding speech, from the week before to the moment you stand up.
-date: 2026-12-29
+date: 2027-01-05
 tags: [on-the-day]
 keyword: wedding speech nerves
 ---

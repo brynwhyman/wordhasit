@@ -1,7 +1,7 @@
 ---
 title: What to say in a wedding toast
 description: The last fifteen seconds of a wedding speech are the part everyone remembers. How to write a toast that lands, with examples.
-date: 2026-12-14
+date: 2027-01-26
 tags: [on-the-day, writing]
 keyword: what to say in a wedding toast
 ---

@@ -1,7 +1,7 @@
 ---
 title: How to be funny in a best man speech without being cruel
 description: The best man speech has a reputation for roasting the groom. Here's how to get real laughs without humiliating him in front of his new family.
-date: 2027-01-05
+date: 2027-01-12
 tags: [best-man, writing]
 keyword: funny best man speech
 ---

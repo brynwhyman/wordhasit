@@ -1,7 +1,7 @@
 ---
 title: What to say about the partner when you barely know them
 description: Most wedding speeches are about one half of the couple. Here's how to say something real about the other half, even if you've only met them a few times.
-date: 2027-01-12
+date: 2027-01-19
 tags: [writing, maid-of-honour, best-man]
 keyword: what to say about the groom in a maid of honour speech
 ---

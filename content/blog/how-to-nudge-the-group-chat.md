@@ -1,7 +1,7 @@
 ---
 title: How to nudge the group chat without being annoying
 description: People mean to reply and then forget. Here's how to follow up on a request for wedding speech stories so that people actually answer.
-date: 2026-12-12
+date: 2026-12-29
 tags: [collecting-stories]
 keyword: how to remind friends to send stories
 ---

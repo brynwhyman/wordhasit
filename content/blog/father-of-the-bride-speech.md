@@ -1,7 +1,7 @@
 ---
 title: "Father of the bride speech: what to include"
 description: A plain guide to the father of the bride speech, what it traditionally covers, how long it should be and how to keep it from becoming a list of thank-yous.
-date: 2027-01-19
+date: 2027-02-02
 tags: [family-speeches, etiquette]
 keyword: father of the bride speech
 ---

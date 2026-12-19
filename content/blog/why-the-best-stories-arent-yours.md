@@ -1,7 +1,7 @@
 ---
 title: Why the best stories about them aren't yours
 description: You know the bride or groom well, but only from one side. Why the strongest wedding speeches borrow stories from other people.
-date: 2026-12-10
+date: 2026-12-19
 tags: [collecting-stories, writing]
 keyword: wedding speech stories from friends
 ---

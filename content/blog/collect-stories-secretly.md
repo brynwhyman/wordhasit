@@ -1,7 +1,7 @@
 ---
 title: How to collect stories without the bride or groom finding out
 description: You want their friends' stories to be a surprise. Here's how to gather them without the couple seeing the group chat or hearing about it.
-date: 2027-01-26
+date: 2027-02-09
 tags: [collecting-stories]
 keyword: collect stories for wedding speech secretly
 ---

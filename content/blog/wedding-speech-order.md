@@ -1,7 +1,7 @@
 ---
 title: Who speaks when at a wedding
 description: The usual order of wedding speeches in the UK and the US, and how to agree the running order with the couple so the timings work.
-date: 2026-12-16
+date: 2027-02-16
 tags: [etiquette, on-the-day]
 keyword: wedding speech order
 ---
