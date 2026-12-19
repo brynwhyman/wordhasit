@@ -8,7 +8,7 @@ import { JsonLd } from "@/components/json-ld";
 
 export const metadata: Metadata = {
   title: { absolute: "Word Has It: collect stories for your wedding speech" },
-  description: "The best stories about them aren't yours. Send one link to the group chat, collect stories from their friends, and turn them into a speech in your own voice.",
+  description: "Get everyone in on your wedding speech. Send one link to the group chat, their friends and family add a story or two, and you turn them into a speech in your own voice.",
   alternates: { canonical: "/" },
 };
 
