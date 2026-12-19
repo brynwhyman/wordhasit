@@ -4,6 +4,7 @@ description: Phone, paper or cue cards? The honest trade-offs of each, and what 
 date: 2027-02-23
 tags: [on-the-day]
 keyword: reading wedding speech from phone
+status: needs-upgrade
 ---
 
 More and more people give their wedding speech from a phone. It's always in your pocket and you can edit it up to the last minute. But it has some real downsides, and it's worth deciding on purpose rather than by default.

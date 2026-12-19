@@ -4,6 +4,7 @@ description: The usual order of wedding speeches in the UK and the US, and how t
 date: 2027-02-16
 tags: [etiquette, on-the-day]
 keyword: wedding speech order
+status: needs-upgrade
 ---
 
 If you've been asked to give a speech, one of the first questions is when you're on. Traditions differ, and plenty of couples ignore them, so the only rule that really matters is to ask.

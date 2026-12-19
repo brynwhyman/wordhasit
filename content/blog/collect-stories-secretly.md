@@ -4,6 +4,7 @@ description: You want their friends' stories to be a surprise. Here's how to gat
 date: 2027-02-09
 tags: [collecting-stories]
 keyword: collect stories for wedding speech secretly
+status: needs-upgrade
 ---
 
 Half the joy of a speech built from friends' stories is that the couple haven't heard them before. That means collecting them without the bride or groom noticing, which is harder than it sounds when everyone's in the same group chats.

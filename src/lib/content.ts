@@ -25,6 +25,8 @@ export type Doc = {
   /** Blog: topic tags (slugs) and the search phrase the post is written for. */
   tags: string[];
   keyword?: string;
+  /** Blog: true while a post is marked `status: needs-upgrade`. It stays off the site until it passes the checks. */
+  held: boolean;
   author: string;
   readingMinutes: number;
 };
@@ -74,6 +76,7 @@ function readDir(kind: "guides" | "blog" | "speeches"): Doc[] {
         minutes: data.minutes,
         tags: Array.isArray(data.tags) ? (data.tags as string[]).filter((t) => t in TAGS) : [],
         keyword: data.keyword,
+        held: data.status === "needs-upgrade",
         author: data.author ?? "The Word Has It team",
         readingMinutes: Math.max(1, Math.round(content.split(/\s+/).filter(Boolean).length / 230)),
       } satisfies Doc;
@@ -90,6 +93,7 @@ function all(kind: "guides" | "blog" | "speeches") {
 
 /** A post is live from the start of its date (UTC). Pages revalidate hourly, so scheduled posts appear on their day without a deploy. */
 export function isPublished(d: Doc, now = new Date()): boolean {
+  if (d.held) return false;
   return new Date(`${d.date}T00:00:00Z`).getTime() <= now.getTime();
 }
 

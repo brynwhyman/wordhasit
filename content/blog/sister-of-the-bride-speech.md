@@ -4,6 +4,7 @@ description: Ideas for a sister of the bride speech, whether you're the maid of 
 date: 2027-03-02
 tags: [family-speeches, maid-of-honour]
 keyword: sister of the bride speech
+status: needs-upgrade
 ---
 
 A sister's speech has something no other speech has: you were there for all of it. That's a gift and a trap. You have more stories than anyone, and the room only has patience for two or three.

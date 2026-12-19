@@ -4,6 +4,7 @@ description: The best man speech has a reputation for roasting the groom. Here's
 date: 2027-01-12
 tags: [best-man, writing]
 keyword: funny best man speech
+status: needs-upgrade
 ---
 
 There's a version of the best man speech everyone dreads. It's ten minutes of stories about the groom being sick on holidays, a joke about his exes and a closing line that makes the bride's grandmother put her fork down. You can be very funny without any of that. In fact you'll usually be funnier.

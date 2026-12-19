@@ -59,6 +59,14 @@ Wedding season peaks April to September, and searches for speech help start four
 | 2027-05-04 | How far ahead to start your wedding speech | when to start writing wedding speech | writing, collecting-stories |
 | 2027-05-11 | Maid of honour speech for a best friend you met as adults | maid of honour speech best friend | maid-of-honour |
 
-## Automating it
+## How publishing works
 
-Posts are Markdown in the repo, so a weekly scheduled Claude task can draft the next post from this table and open a pull request for review. Nothing publishes without a merge. If the team would rather edit in a CMS, Sanity can replace `src/lib/content.ts` later, with the page code unchanged.
+1. **Writing (weekly, automated).** A scheduled Claude task runs every Wednesday. It first upgrades any post marked `status: needs-upgrade` that's due within three weeks (most of the launch posts were too short and had no links to the rest of the site). Then, if fewer than three weeks of posts are scheduled, it writes the next topic from "Next up", dated the Tuesday after the last scheduled post. Each run opens one pull request and sends a notification. Nothing goes live until the pull request is merged.
+2. **Checks (every pull request).** `npm run check:posts` and `npm test` must pass. A post fails if: its title is over 60 characters or its description isn't 70 to 160; it has no keyword, tags or `##` headings; its date isn't a Tuesday or clashes with another post; its slug, title or keyword duplicates a post, or its keyword is already targeted by a guide or speech page (two pages chasing one search compete with each other); the keyword's main words aren't in the title or first paragraph; it's under 600 words; it links to fewer than two of our own pages; or it breaks the house style above. The rules are in `src/lib/content-checks.ts`.
+3. **Going live (automatic).** A merged post appears at midnight UTC on its date: the post, `/blog`, tag pages, RSS and the sitemap revalidate hourly. A post still marked `needs-upgrade` never appears, whatever its date.
+4. **Announcing (automatic).** The daily cron at 17:00 UTC pings IndexNow, so Bing, DuckDuckGo and Yahoo pick up the new post the same day. Google finds it through the sitemap submitted in Search Console.
+5. **Publish-day check (weekly, automated).** Early every Tuesday a scheduled Claude task confirms the post is live, in the sitemap and RSS, with the right canonical link, and that next week's post hasn't leaked early. It notifies you either way, and opens a GitHub issue if something's wrong.
+
+## Why one a week, and for how long
+
+Search engines don't reward volume. They reward pages that fully answer a question from a source they trust, and they penalise large amounts of thin or mass-produced content. A steady weekly post that a person has reviewed builds the site's standing without that risk, and it gives search engines a reason to come back regularly. New pages usually take three to six months to rank, and wedding speech searches peak from April to September, so posts written now are timed for the season. Plan on at least a year at this pace, and use Search Console each month to choose topics people are actually searching for.

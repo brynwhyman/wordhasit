@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { env } from "@/lib/env";
 import { pruneRateLimits } from "@/lib/rate-limit";
+import { pingNewPosts } from "@/lib/indexnow";
 import { safeEqual } from "@/lib/ids";
 import { enforceRetention, expireUnclaimed, pruneAuth, retryStuckAnswers, sendDigests, sendPostWedding } from "@/lib/jobs";
 
@@ -29,5 +30,7 @@ export async function GET(req: Request) {
   await run("retention", enforceRetention);
   await run("pruneAuth", pruneAuth);
   await run("pruneRateLimits", () => pruneRateLimits());
+  // Runs at 17:00 UTC, so a post that went live at midnight UTC today is announced the same day.
+  if (env.isProd) await run("indexNow", () => pingNewPosts());
   return NextResponse.json(results);
 }

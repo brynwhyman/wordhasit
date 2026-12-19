@@ -7,6 +7,7 @@
     "build": "tsx scripts/migrate.ts --if-configured && next build",
     "start": "next start",
     "lint": "eslint",
+    "check:posts": "tsx --conditions=react-server scripts/check-posts.ts",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "db:generate": "drizzle-kit generate",

@@ -4,6 +4,7 @@ description: A plain guide to the father of the bride speech, what it traditiona
 date: 2027-02-02
 tags: [family-speeches, etiquette]
 keyword: father of the bride speech
+status: needs-upgrade
 ---
 
 In the UK, the father of the bride often speaks first, and his speech sets the tone for the others. It's usually the most heartfelt of the day, and the one most at risk of turning into a long list of thank-yous. Here's what it normally covers and how to make it feel personal.

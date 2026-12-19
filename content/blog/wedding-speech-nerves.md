@@ -4,6 +4,7 @@ description: Practical ways to handle nerves before a wedding speech, from the w
 date: 2027-01-05
 tags: [on-the-day]
 keyword: wedding speech nerves
+status: needs-upgrade
 ---
 
 Almost everyone giving a wedding speech is nervous, including the people who look relaxed. Nerves aren't a sign you're going to do badly. They're a sign you care, and the room can tell the difference between someone who's nervous and someone who's unprepared. Here's how to make sure you're only the first one.

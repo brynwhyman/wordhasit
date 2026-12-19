@@ -4,6 +4,7 @@ description: The last fifteen seconds of a wedding speech are the part everyone 
 date: 2027-01-26
 tags: [on-the-day, writing]
 keyword: what to say in a wedding toast
+status: needs-upgrade
 ---
 
 The toast is the shortest part of a speech and the part people remember best. It's also the part most people write last, in a hurry, which is why so many end with "so, um, to the happy couple".

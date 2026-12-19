@@ -4,6 +4,7 @@ description: Most wedding speeches are about one half of the couple. Here's how 
 date: 2027-01-19
 tags: [writing, maid-of-honour, best-man]
 keyword: what to say about the groom in a maid of honour speech
+status: needs-upgrade
 ---
 
 You've written three lovely stories about your best friend. Then you reach the part where you turn to the person she's marrying, and you realise you've met him six times, mostly at birthday dinners. This happens in almost every speech, and there are good ways through it.

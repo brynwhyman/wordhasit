@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { allPosts, guides, isoDay, isPublished, posts, speeches } from "../src/lib/content";
+import { checkPost } from "../src/lib/content-checks";
 
 describe("blog content", () => {
   it("reads front matter dates however YAML gives them", () => {
@@ -18,7 +19,7 @@ describe("blog content", () => {
     expect(all.length).toBeGreaterThan(0);
     const now = new Date("2026-12-20T12:00:00Z");
     expect(posts(now).length).toBeGreaterThan(0);
-    for (const p of all) expect(isPublished(p, now)).toBe(p.date <= "2026-12-20");
+    for (const p of all) expect(isPublished(p, now)).toBe(!p.held && p.date <= "2026-12-20");
   });
 
   it("has a unique slug, title and keyword for every post", () => {
@@ -31,11 +32,27 @@ describe("blog content", () => {
 
   it("keeps titles and descriptions within search snippet lengths", () => {
     for (const p of allPosts()) {
-      expect(p.title.length, p.slug).toBeLessThanOrEqual(65);
+      expect(p.title.length, p.slug).toBeLessThanOrEqual(61);
       expect(p.description.length, p.slug).toBeGreaterThanOrEqual(70);
       expect(p.description.length, p.slug).toBeLessThanOrEqual(160);
       expect(p.tags.length, p.slug).toBeGreaterThan(0);
       expect(p.keyword, p.slug).toBeTruthy();
     }
+  });
+
+  it("passes every publishing check, unless it's held for an upgrade", () => {
+    const pages = [
+      ...allPosts().map((doc) => ({ kind: "blog", doc })),
+      ...guides().map((doc) => ({ kind: "guide", doc })),
+      ...speeches().map((doc) => ({ kind: "speech", doc })),
+    ];
+    for (const post of allPosts().filter((p) => !p.held)) {
+      const { errors } = checkPost(post, pages.filter((p) => !(p.kind === "blog" && p.doc.slug === post.slug)));
+      expect(errors, post.slug).toEqual([]);
+    }
+  });
+
+  it("never shows a held post, whatever its date", () => {
+    for (const p of allPosts().filter((x) => x.held)) expect(isPublished(p, new Date("2030-01-01"))).toBe(false);
   });
 });

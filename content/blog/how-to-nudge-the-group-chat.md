@@ -4,6 +4,7 @@ description: People mean to reply and then forget. Here's how to follow up on a 
 date: 2026-12-29
 tags: [collecting-stories]
 keyword: how to remind friends to send stories
+status: needs-upgrade
 ---
 
 You sent the link. Three people replied, two said "love this, will do later", and everyone else went quiet. This is completely normal. Most people want to help and simply forget. A good nudge reminds them without making anyone feel guilty.
