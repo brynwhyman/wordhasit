@@ -5,6 +5,7 @@ import { MatchbookPile } from "@/components/signature";
 import { StartForm } from "@/components/start-form";
 import { siteHost, siteUrl } from "@/lib/site";
 import { JsonLd } from "@/components/json-ld";
+import { visitorPricing } from "@/lib/visitor-pricing";
 
 export const metadata: Metadata = {
   title: { absolute: "Word Has It: collect stories for your wedding speech" },
@@ -12,7 +13,8 @@ export const metadata: Metadata = {
   alternates: { canonical: "/" },
 };
 
-export default function Home() {
+export default async function Home() {
+  const pricing = await visitorPricing();
   return (
     <PageShell>
       <JsonLd
@@ -44,7 +46,7 @@ export default function Home() {
         <hr className="perf" />
         <h2 id="start" className="display h2" style={{ scrollMarginTop: 16 }}>Start collecting stories</h2>
         <p>You can start right here, and you won&apos;t need an account to do it.</p>
-          <StartForm variant="home" host={siteHost()} />
+          <StartForm variant="home" host={siteHost()} speechPrice={pricing.speech.label} />
       </section>
       <section className="wrap stack-lg" style={{ paddingTop: 40 }}>
         <hr className="perf" />

@@ -171,11 +171,6 @@ export const LATE_DAYS = 7;
 export const MIN_STORIES = 3;
 export const MIN_STORIES_LATE = 2;
 
-export const PRICES = {
-  speech: { cents: 3900, label: "$39" },
-  keepsake: { cents: 2900, label: "$29" },
-} as const;
-
 /** The free tool's message: no link, replies come back to the chat (until they turn it into a link). */
 export function askMessage(opts: { role: Role; honoree: string; audience: "group" | "one"; late: boolean }): string {
   const nm = opts.honoree.trim() || "them";

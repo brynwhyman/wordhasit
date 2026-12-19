@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { PageShell } from "@/components/brand";
 import { StartForm } from "@/components/start-form";
 import { siteHost } from "@/lib/site";
+import { visitorPricing } from "@/lib/visitor-pricing";
 
 export const metadata: Metadata = {
   title: "My wedding speech is this week",
@@ -9,7 +10,8 @@ export const metadata: Metadata = {
   alternates: { canonical: "/late" },
 };
 
-export default function LatePage() {
+export default async function LatePage() {
+  const pricing = await visitorPricing();
   return (
     <PageShell>
       <div className="wrap page stack-lg">
@@ -21,7 +23,7 @@ export default function LatePage() {
           <li>Once two stories are in, you can write the draft. Your countdown sits at the top of the dashboard.</li>
         </ol>
         <hr className="perf" />
-          <StartForm variant="late" host={siteHost()} />
+          <StartForm variant="late" host={siteHost()} speechPrice={pricing.speech.label} />
       </div>
     </PageShell>
   );

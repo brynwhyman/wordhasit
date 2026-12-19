@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { requireOrganiser } from "@/lib/organiser-page";
 import { isUnlocked, loadStories, minStoriesFor } from "@/lib/projects";
-import { PRICES } from "@/lib/copy";
+import { visitorPricing } from "@/lib/visitor-pricing";
 import { PageShell } from "@/components/brand";
 import { VoiceForm } from "@/components/organiser/voice-form";
 
@@ -37,7 +37,7 @@ export default async function Write({ params, searchParams }: PageProps<"/projec
             voiceSample={project.voiceSample}
             creditContributors={project.creditContributors}
             unlocked={isUnlocked(project)}
-            price={PRICES.speech.label}
+            price={(await visitorPricing()).speech.label}
           />
         )}
       </div>

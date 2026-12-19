@@ -5,11 +5,12 @@ import { sendEmail } from "./email/send";
 import { keepsakeReadyEmail } from "./email/templates";
 import { env } from "./env";
 import { getDb, schema } from "./db";
-import { PRICES } from "./copy";
+import { visitorPricing } from "./visitor-pricing";
+import type { Product } from "./pricing";
 import { track } from "./analytics";
 import { randomId } from "./ids";
 
-export type Product = "speech" | "keepsake";
+export type { Product };
 
 let stripe: Stripe | null = null;
 export function stripeClient(): Stripe | null {
@@ -33,7 +34,8 @@ export type CheckoutStart = { clientSecret: string } | { url: string };
 
 export async function createCheckout(opts: { projectId: string; product: Product; customerEmail?: string | null; honoree: string }): Promise<CheckoutStart> {
   const db = await getDb();
-  const price = PRICES[opts.product];
+  // Charge in the visitor's currency at the price the site showed them.
+  const price = (await visitorPricing())[opts.product];
   const back = opts.product === "speech" ? `/projects/${opts.projectId}/draft` : `/projects/${opts.projectId}/keepsake`;
   const s = stripeClient();
   if (s) {
@@ -46,9 +48,13 @@ export async function createCheckout(opts: { projectId: string; product: Product
         {
           quantity: 1,
           price_data: {
-            currency: "usd",
-            unit_amount: price.cents,
+            currency: price.currency,
+            unit_amount: price.amount,
+            // The price shown already includes any VAT or GST.
+            tax_behavior: "inclusive",
             product_data: {
+              // General electronically supplied services.
+              tax_code: "txcd_10000000",
               name: opts.product === "speech" ? `Speech for ${opts.honoree}` : `Keepsake for ${opts.honoree}`,
               description: opts.product === "speech" ? "Draft, edits, room check, rehearsal timer and cue cards." : "Every story in a designed PDF and a private link for the honoree.",
             },
@@ -60,16 +66,18 @@ export async function createCheckout(opts: { projectId: string; product: Product
       allow_promotion_codes: true,
       billing_address_collection: "auto",
       phone_number_collection: { enabled: false },
-      automatic_tax: { enabled: false },
+      // Off until Stripe Tax has a head office address and registrations in the dashboard;
+      // without the address Stripe refuses to create the session.
+      automatic_tax: env.stripeAutomaticTax ? { enabled: true, address_collection_precision: "minimal" } : { enabled: false },
       submit_type: "auto",
       return_url: `${env.appUrl}${back}?paid=1&session_id={CHECKOUT_SESSION_ID}`,
     });
-    await db.insert(schema.payments).values({ projectId: opts.projectId, stripeSessionId: session.id, product: opts.product, amountCents: price.cents, status: "pending" });
+    await db.insert(schema.payments).values({ projectId: opts.projectId, stripeSessionId: session.id, product: opts.product, amountCents: price.amount, currency: price.currency, status: "pending" });
     return { clientSecret: session.client_secret! };
   }
   if (paymentsMode() === "off") throw new Error("Payments are not configured.");
   const fakeId = `sim_${randomId(16)}`;
-  await db.insert(schema.payments).values({ projectId: opts.projectId, stripeSessionId: fakeId, product: opts.product, amountCents: price.cents, status: "pending" });
+  await db.insert(schema.payments).values({ projectId: opts.projectId, stripeSessionId: fakeId, product: opts.product, amountCents: price.amount, currency: price.currency, status: "pending" });
   return { url: `/dev/checkout/${fakeId}` };
 }
 

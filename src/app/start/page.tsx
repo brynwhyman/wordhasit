@@ -3,6 +3,7 @@ import { PageShell } from "@/components/brand";
 import { StartForm } from "@/components/start-form";
 import { isRole } from "@/lib/copy";
 import { siteHost } from "@/lib/site";
+import { visitorPricing } from "@/lib/visitor-pricing";
 
 export const metadata: Metadata = {
   title: "Start collecting stories",
@@ -20,6 +21,7 @@ export default async function StartPage({ searchParams }: PageProps<"/start">) {
   const sourceParam = get("source");
   const source: Source = SOURCES.includes(sourceParam as Source) ? (sourceParam as Source) : get("ref") ? "contributor" : "direct";
   const ref = get("ref") ?? null;
+  const pricing = await visitorPricing();
   return (
     <PageShell>
       <div className="wrap page stack-lg">
@@ -28,6 +30,7 @@ export default async function StartPage({ searchParams }: PageProps<"/start">) {
           <StartForm
             variant="full"
             host={siteHost()}
+            speechPrice={pricing.speech.label}
             source={source}
             refToken={ref}
             initial={{ honoreeName: get("name"), role: isRole(role) ? role : undefined, partnerName: get("partner"), weddingDate: get("date") }}

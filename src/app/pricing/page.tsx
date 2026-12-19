@@ -2,11 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PageShell } from "@/components/brand";
 import { JsonLd } from "@/components/json-ld";
-import { PRICES } from "@/lib/copy";
+import { visitorPricing } from "@/lib/visitor-pricing";
 
 export const metadata: Metadata = {
   title: "Pricing",
-  description: "Collecting stories is free. Turning them into a speech is a one-off $39, and the keepsake for the couple is $29. No subscriptions.",
+  description: "Collecting stories is free. Turning them into a speech is a one-off price in your own currency, and so is the keepsake for the couple. No subscriptions.",
   alternates: { canonical: "/pricing" },
 };
 
@@ -18,7 +18,8 @@ const faqs = [
   { q: "Can I keep editing after I unlock it?", a: "Yes. You can edit, rewrite sections, rehearse and print cue cards right up to the day." },
 ];
 
-export default function Pricing() {
+export default async function Pricing() {
+  const pricing = await visitorPricing();
   return (
     <PageShell>
       <JsonLd data={{ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) }} />
@@ -35,12 +36,12 @@ export default function Pricing() {
           </div>
           <div className="box stack-sm">
             <span className="label">The speech</span>
-            <span className="price-big">{PRICES.speech.label}</span>
+            <span className="price-big">{pricing.speech.label}</span>
             <p className="small">A draft in your voice built only from the stories you collected, section-by-section rewrites, a room check for lines that might not land, a rehearsal timer and printable cue cards.</p>
           </div>
           <div className="box stack-sm">
             <span className="label">The keepsake</span>
-            <span className="price-big">{PRICES.keepsake.label}</span>
+            <span className="price-big">{pricing.keepsake.label}</span>
             <p className="small">Every story, with every friend&apos;s name, as a private page for the couple and a designed PDF they can keep.</p>
           </div>
         </div>

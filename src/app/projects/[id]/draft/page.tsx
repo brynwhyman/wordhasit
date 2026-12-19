@@ -4,7 +4,8 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { requireOrganiser } from "@/lib/organiser-page";
 import { isUnlocked, loadStories } from "@/lib/projects";
-import { targetWords, PRICES, questionsFor } from "@/lib/copy";
+import { targetWords, questionsFor } from "@/lib/copy";
+import { visitorPricing } from "@/lib/visitor-pricing";
 import { PageShell, SiteHeader } from "@/components/brand";
 import { DraftEditor } from "@/components/organiser/draft-editor";
 import { AwaitPayment } from "@/components/organiser/await-payment";
@@ -75,7 +76,7 @@ export default async function DraftPage({ params, searchParams }: PageProps<"/pr
         <section className="stack">
           <h2 className="display h2">Next: a gift for {project.honoreeName}.</h2>
           <p>
-            Give {project.honoreeName} every story their friends sent, beautifully laid out as a keepsake they can keep forever. It&apos;s {PRICES.keepsake.label}, once.
+            Give {project.honoreeName} every story their friends sent, beautifully laid out as a keepsake they can keep forever. It&apos;s {(await visitorPricing()).keepsake.label}, once.
           </p>
           <Link className="btn2" href={`/projects/${project.id}/keepsake`}>{project.keepsakePaidAt ? "Open the keepsake" : "See the keepsake"}</Link>
         </section>

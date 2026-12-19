@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { requireOrganiser } from "@/lib/organiser-page";
 import { keepsakeStories } from "@/lib/keepsake";
-import { PRICES } from "@/lib/copy";
+import { visitorPricing } from "@/lib/visitor-pricing";
 import { env } from "@/lib/env";
 import { PageShell } from "@/components/brand";
 import { Matchbook, Napkin } from "@/components/signature";
@@ -58,7 +58,7 @@ export default async function KeepsakePage({ params, searchParams }: PageProps<"
               A speech can only hold a few stories, but {people === 1 ? "one person" : `${people} people`} sent {stories.length}. The keepsake gives {h} all of them, with each friend&apos;s name, as a private page and a PDF to keep.
             </p>
             {sp.cancelled ? <p className="box" role="status">Checkout didn&apos;t go through, so nothing was charged.</p> : null}
-            <BuyKeepsake projectId={project.id} label={`Add the keepsake for ${PRICES.keepsake.label}`} />
+            <BuyKeepsake projectId={project.id} label={`Add the keepsake for ${(await visitorPricing()).keepsake.label}`} />
             {stories.length > 0 ? (
               <>
                 <h2 className="label">A peek inside</h2>

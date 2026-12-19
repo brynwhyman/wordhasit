@@ -5,6 +5,7 @@ import { isUnlocked, latestDraft, loadStories, minStoriesFor } from "@/lib/proje
 import { inviteMessage, possessive, shortLink, speechPhrase, questionsFor } from "@/lib/copy";
 import { daysUntil, formatWeddingDate, isLate } from "@/lib/dates";
 import { env } from "@/lib/env";
+import { visitorPricing } from "@/lib/visitor-pricing";
 import { PageShell, SiteHeader } from "@/components/brand";
 import { Countdown, Napkin, TabCount } from "@/components/signature";
 import { CopyInvite, NudgeTool } from "@/components/organiser/share-tools";
@@ -149,7 +150,7 @@ export default async function Dashboard({ params, searchParams }: PageProps<"/pr
           ) : usable >= min ? (
             <>
               <p>
-                You&apos;ve got {usable} {usable === 1 ? "story" : "stories"} to write from. {unlocked ? "Your draft is unlocked." : "Collecting is free, and the draft is a one-off $39."} You can still collect more afterwards.
+                You&apos;ve got {usable} {usable === 1 ? "story" : "stories"} to write from. {unlocked ? "Your draft is unlocked." : `Collecting is free, and the draft is a one-off ${(await visitorPricing()).speech.label}.`} You can still collect more afterwards.
               </p>
               <Link className="btn" href={`/projects/${project.id}/write`}>Write my speech</Link>
             </>

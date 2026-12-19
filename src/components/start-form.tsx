@@ -14,6 +14,8 @@ type Props = {
   source?: "direct" | "contributor" | "tool-ask" | "tool-questions" | "guide" | "keepsake" | "post-wedding";
   refToken?: string | null;
   host: string;
+  /** The speech price in the visitor's currency, like "£25". */
+  speechPrice: string;
 };
 
 /**
@@ -22,7 +24,7 @@ type Props = {
  * Clipboard writes on iOS must happen inside the tap, so we hand the
  * clipboard a promise that resolves once the link exists.
  */
-export function StartForm({ variant = "home", initial = {}, source = "direct", refToken = null, host }: Props) {
+export function StartForm({ variant = "home", initial = {}, source = "direct", refToken = null, host, speechPrice }: Props) {
   const router = useRouter();
   const toast = useToast();
   const [name, setName] = useState(initial.honoreeName ?? "");
@@ -225,7 +227,7 @@ export function StartForm({ variant = "home", initial = {}, source = "direct", r
       <button type="button" className="btn" onClick={onSend} disabled={pending}>
         {pending ? "Making your link…" : "Copy and send to the group"}
       </button>
-      <p className="soft small">Collecting stories is free, and turning them into a speech is a one-off $39.</p>
+      <p className="soft small">Collecting stories is free, and turning them into a speech is a one-off {speechPrice}.</p>
     </div>
   );
 }

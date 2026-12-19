@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { eq } from "drizzle-orm";
 import { getDb, schema } from "@/lib/db";
 import { paymentsMode } from "@/lib/payments";
+import { formatPrice, type Currency } from "@/lib/pricing";
 import { PageShell } from "@/components/brand";
 import { simulatePaymentAction } from "../../actions";
 
@@ -20,7 +21,7 @@ export default async function DevCheckout({ params }: PageProps<"/dev/checkout/[
       <div className="wrap page stack-lg">
         <h1 className="display h1">This is a pretend checkout.</h1>
         <p>
-          Stripe isn&apos;t set up on this machine, so you can choose what happens. This {payment.product} costs ${(payment.amountCents / 100).toFixed(0)}.
+          Stripe isn&apos;t set up on this machine, so you can choose what happens. This {payment.product} costs {formatPrice(payment.currency as Currency, payment.amountCents)}.
         </p>
         <form action={simulatePaymentAction} className="stack">
           <input type="hidden" name="id" value={id} />
