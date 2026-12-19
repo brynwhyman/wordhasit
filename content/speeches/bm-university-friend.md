@@ -33,3 +33,7 @@ Ladies and gentlemen, please raise your glasses. To Tom and Ellie.
 - The opening story gives the room the speaker's whole relationship in two sentences.
 - Funny stories come first, and the sincere one is saved for last.
 - The partner is woven back into the running image of the tent.
+
+## Writing your own
+
+To write one like this, follow the [best man speech in a week](/guides/best-man-speech-in-a-week) plan. Kofi's stories came from the groom's brother and friends, and here's [how to get stories from the groomsmen](/guides/how-to-get-stories-from-groomsmen). Before you pick the funny ones, check them against [funny stories that work at a wedding](/guides/funny-wedding-speech-stories).

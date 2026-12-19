@@ -29,3 +29,7 @@ Please stand and raise your glasses. To Ben and Zara.
 - The speaker is honest about knowing only one side of him.
 - Family stories fill the gap with specific, warm detail.
 - A short personal moment near the end gives the speech its heart.
+
+## Writing your own
+
+Lucy only knew Ben from work, and [what to do when you don't know the groom that well](/guides/dont-know-the-groom-that-well) explains her approach. [How to turn friends' stories into a speech](/guides/turn-friends-stories-into-a-speech) shows how to join borrowed stories to your own, and [how long a wedding speech should be](/guides/how-long-should-a-wedding-speech-be) will help you keep it to about three minutes.

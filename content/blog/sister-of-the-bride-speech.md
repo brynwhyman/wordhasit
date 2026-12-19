@@ -1,7 +1,7 @@
 ---
 title: "Sister of the bride speech: ideas that work"
 description: Ideas for a sister of the bride speech, whether you're the maid of honour or not, including how to use childhood stories without boring the room.
-date: 2027-03-02
+date: 2027-02-23
 tags: [family-speeches, maid-of-honour]
 keyword: sister of the bride speech
 status: needs-upgrade

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { allPosts, guides, isoDay, isPublished, posts, speeches } from "../src/lib/content";
-import { checkPost } from "../src/lib/content-checks";
+import { brokenLinks, checkEvergreen, checkPost, PILLARS } from "../src/lib/content-checks";
 
 describe("blog content", () => {
   it("reads front matter dates however YAML gives them", () => {
@@ -50,6 +50,31 @@ describe("blog content", () => {
       const { errors } = checkPost(post, pages.filter((p) => !(p.kind === "blog" && p.doc.slug === post.slug)));
       expect(errors, post.slug).toEqual([]);
     }
+  });
+
+  it("links every guide and sample speech into the rest of the site, with no broken links", () => {
+    const pages = [
+      ...allPosts().map((doc) => ({ kind: "blog", doc })),
+      ...guides().map((doc) => ({ kind: "guide", doc })),
+      ...speeches().map((doc) => ({ kind: "speech", doc })),
+    ];
+    const today = new Date().toISOString().slice(0, 10);
+    for (const page of pages.filter((p) => p.kind !== "blog")) {
+      expect(checkEvergreen(page, pages, today).errors, page.doc.slug).toEqual([]);
+    }
+  });
+
+  it("treats a link to a post as broken until that post is live", () => {
+    const pages = allPosts().map((doc) => ({ kind: "blog", doc }));
+    const later = allPosts().find((p) => !p.held && p.date > "2026-12-19")!;
+    const html = `<a href="/blog/${later.slug}">x</a><a href="/nowhere">y</a><a href="/blog/tag/best-man">z</a>`;
+    expect(brokenLinks(html, "2026-12-19", pages)).toHaveLength(2);
+    expect(brokenLinks(html, later.date, pages)).toHaveLength(1);
+  });
+
+  it("points every cluster at a pillar page that exists", () => {
+    const urls = new Set(["/speeches", ...guides().map((g) => `/guides/${g.slug}`)]);
+    for (const [tag, url] of Object.entries(PILLARS)) expect(urls.has(url), tag).toBe(true);
   });
 
   it("never shows a held post, whatever its date", () => {

@@ -1,10 +1,10 @@
 /**
  * Checks blog posts against the publishing rules. With no arguments it checks
- * every post; pass slugs to check only those. Exits non-zero if any fail.
+ * every post, guide and sample speech; pass slugs to check only those posts. Exits non-zero if any fail.
  *   npm run check:posts -- my-new-post
  */
 import { allPosts, guides, speeches } from "../src/lib/content";
-import { checkPost } from "../src/lib/content-checks";
+import { checkEvergreen, checkPost } from "../src/lib/content-checks";
 
 const only = process.argv.slice(2);
 const pages = [
@@ -21,6 +21,17 @@ for (const post of allPosts()) {
   for (const e of report.errors) console.log(`     - ${e}`);
   for (const w of report.warnings) console.log(`     ~ ${w}`);
   if (report.errors.length) failed++;
+}
+// Guides and sample speeches are live already, so their links must work today.
+if (!only.length) {
+  const today = new Date().toISOString().slice(0, 10);
+  for (const page of pages.filter((p) => p.kind !== "blog")) {
+    const report = checkEvergreen(page, pages, today);
+    console.log(`${report.errors.length ? "FAIL" : "ok  "} ${report.slug}`);
+    for (const e of report.errors) console.log(`     - ${e}`);
+    for (const w of report.warnings) console.log(`     ~ ${w}`);
+    if (report.errors.length) failed++;
+  }
 }
 if (only.length && !allPosts().some((p) => only.includes(p.slug))) {
   console.log(`No post found for: ${only.join(", ")}`);

@@ -22,11 +22,11 @@ Don't pretend. A line near the start like "I've known Sam for three years, which
 
 ## Borrow the stories
 
-Ask his oldest friends, a sibling and maybe a parent for one story each. Keep the questions small: how they met him, a story that's so him, and what they'd say to the couple now. Three or four good answers is plenty.
+Ask his oldest friends, a sibling and maybe a parent for one story each. Keep the questions small: how they met him, a story that's so him, and what they'd say to the couple now. Three or four good answers is plenty, and there are more ideas in [questions to ask for a best man speech](/guides/questions-to-ask-for-a-best-man-speech).
 
 ## Credit them
 
-"His brother Ollie tells me that…" is one of the most useful phrases in speech writing. It turns a second-hand story into a moment where the room looks over at Ollie, and Ollie gets to enjoy it. It also takes the pressure off you to sound like an expert.
+"His brother Ollie tells me that…" is one of the most useful phrases in speech writing. It turns a second-hand story into a moment where the room looks over at Ollie, and Ollie gets to enjoy it. It also takes the pressure off you to sound like an expert. The [best man speech from a university friend](/speeches/best-man/university-friend) does exactly this with the groom's brother.
 
 ## A working sample
 
@@ -34,4 +34,4 @@ Ask his oldest friends, a sibling and maybe a parent for one story each. Keep th
 
 ## End with what you know
 
-You have seen something, even if it's only a handful of dinners. Close on it. What you've noticed about him with his partner is worth more than any story, because it's yours.
+You have seen something, even if it's only a handful of dinners. Close on it. What you've noticed about him with his partner is worth more than any story, because it's yours. [How to turn friends' stories into a speech](/guides/turn-friends-stories-into-a-speech) shows how to put the borrowed stories and your own together, and if it's the bride you barely know, there's [a version of this guide for her](/guides/dont-know-the-bride-that-well).

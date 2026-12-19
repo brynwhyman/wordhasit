@@ -13,11 +13,11 @@ Open by saying how you know her, briefly and kindly. "I've only known Amara for 
 
 ## Ask the people who've known her longest
 
-Message her closest friends and a sibling or parent with three questions: how they met her, a story that's so her, and what they'd say to the couple now. Ask them to talk rather than type if they can. You'll get better stories.
+Message her closest friends and a sibling or parent with [three questions](/guides/questions-to-ask-for-a-maid-of-honour-speech): how they met her, a story that's so her, and what they'd say to the couple now. Ask them to talk rather than type if they can. You'll get better stories, for the reasons in [why the best stories about them aren't yours](/blog/why-the-best-stories-arent-yours).
 
 ## Pick stories that show different sides of her
 
-If one story shows she's funny, look for another that shows she's kind or brave or stubborn. Two or three stories that each reveal something different will make her feel known, even coming from you.
+If one story shows she's funny, look for another that shows she's kind or brave or stubborn. Two or three stories that each reveal something different will make her feel known, even coming from you. There's more on choosing and joining them up in [how to turn friends' stories into a speech](/guides/turn-friends-stories-into-a-speech).
 
 ## A working sample
 
@@ -25,4 +25,4 @@ If one story shows she's funny, look for another that shows she's kind or brave 
 
 ## Close on your own observation
 
-Finish with something you've seen of her and her partner together. It doesn't need to be a big moment. Small, specific things are the most moving.
+Finish with something you've seen of her and her partner together. It doesn't need to be a big moment. Small, specific things are the most moving. For a whole speech built this way, read this [wedding speech from a work friend](/speeches/friend/work-friend), who only knew the groom from the office. If it's the groom you barely know, there's [a version of this guide for him](/guides/dont-know-the-groom-that-well).

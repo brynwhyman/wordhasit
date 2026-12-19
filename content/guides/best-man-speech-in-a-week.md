@@ -20,15 +20,15 @@ A week is enough time. It's tight, but most best man speeches that work are writ
 
 ## Day 1: ask tonight
 
-Don't wait until you know what you want. Message the three people who know him best, today, with three questions: how they met him, a story that's so him, and what they'd say to the couple now. With a week to go, three close people are worth more than a group of twenty.
+Don't wait until you know what you want. Message the three people who know him best, today, with [three questions](/guides/questions-to-ask-for-a-best-man-speech): how they met him, a story that's so him, and what they'd say to the couple now. With a week to go, three close people are worth more than a group of twenty. If you do want the wider group too, here's [how to get stories from the groomsmen](/guides/how-to-get-stories-from-groomsmen) without chasing each of them.
 
 ## Days 2 and 3: nudge and collect
 
-Send one follow-up after two days that mentions who has already replied. Meanwhile, write down your own stories as bullet points. Don't try to make them funny yet.
+Send one follow-up after two days that mentions who has already replied. Meanwhile, write down your own stories as bullet points. Don't try to make them funny yet. When you do, [this guide to funny wedding speech stories](/guides/funny-wedding-speech-stories) will help you decide which ones are safe for the room.
 
 ## Day 4: write the draft
 
-Use the shape that works for almost every speech:
+Use the shape that works for almost every speech. You can see it in action in this [best man speech from a university friend](/speeches/best-man/university-friend).
 
 1. Who you are and how you know him.
 2. Two or three stories, each showing something different about him.
@@ -37,7 +37,7 @@ Use the shape that works for almost every speech:
 
 ## Day 5: cut
 
-Read it aloud. If it's over five minutes, cut whole stories rather than trimming every sentence. A speech that ends early is always better received than one that runs long.
+Read it aloud. If it's over [five minutes](/guides/how-long-should-a-wedding-speech-be), cut whole stories rather than trimming every sentence. A speech that ends early is always better received than one that runs long.
 
 ## Days 6 and 7: rehearse
 

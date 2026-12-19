@@ -24,7 +24,7 @@ Small, specific details are what make a speech feel true. Nobody in the room wil
 
 ## It fills the gaps you didn't know you had
 
-Most speakers have a gap somewhere. A best man who met the groom at work doesn't know his childhood. A maid of honour who grew up with the bride may barely know the person she's marrying. Asking around is the honest way to fill those gaps, rather than padding the speech with general lines about love. If the gap is the partner, our post on [what to say about someone you barely know](/blog/what-to-say-about-the-partner) has more on that.
+Most speakers have a gap somewhere. A best man who met the groom at work doesn't know his childhood. A maid of honour who grew up with the bride may barely know the person she's marrying. Asking around is the honest way to fill those gaps, rather than padding the speech with general lines about love. If the gap is the person they're marrying, there are guides for when you [don't know the groom that well](/guides/dont-know-the-groom-that-well) and when you [don't know the bride that well](/guides/dont-know-the-bride-that-well).
 
 ## It takes the pressure off
 
