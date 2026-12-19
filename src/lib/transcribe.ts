@@ -10,13 +10,13 @@ import { env } from "./env";
  */
 export interface Transcriber {
   readonly name: string;
-  transcribe(audio: Buffer, mime: string): Promise<string | null>;
+  transcribe(audio: Buffer, mime: string): Promise<{ text: string; seconds: number } | null>;
 }
 
 class DeepgramTranscriber implements Transcriber {
   readonly name = "deepgram";
   constructor(private key: string) {}
-  async transcribe(audio: Buffer, mime: string): Promise<string | null> {
+  async transcribe(audio: Buffer, mime: string): Promise<{ text: string; seconds: number } | null> {
     const url = "https://api.deepgram.com/v1/listen?model=nova-3&smart_format=true&punctuate=true&paragraphs=true&filler_words=true";
     const res = await fetch(url, {
       method: "POST",
@@ -25,16 +25,18 @@ class DeepgramTranscriber implements Transcriber {
     });
     if (!res.ok) throw new Error(`Deepgram ${res.status}: ${await res.text()}`);
     const data = (await res.json()) as {
+      metadata?: { duration?: number };
       results?: { channels?: { alternatives?: { transcript?: string; paragraphs?: { transcript?: string } }[] }[] };
     };
     const alt = data.results?.channels?.[0]?.alternatives?.[0];
-    return (alt?.paragraphs?.transcript ?? alt?.transcript ?? "").trim() || null;
+    const text = (alt?.paragraphs?.transcript ?? alt?.transcript ?? "").trim();
+    return text ? { text, seconds: data.metadata?.duration ?? 0 } : null;
   }
 }
 
 class NoTranscriber implements Transcriber {
   readonly name = "none";
-  async transcribe(): Promise<string | null> {
+  async transcribe(): Promise<{ text: string; seconds: number } | null> {
     return null;
   }
 }

@@ -24,7 +24,7 @@ function looksLikeAudio(b: Buffer): boolean {
   );
 }
 
-const MAX_BYTES = 4 * 1024 * 1024; // under Vercel's 4.5 MB request limit; a 4-minute answer at 32 kbps is about 1 MB
+const MAX_BYTES = 3 * 1024 * 1024; // a 4-minute answer is about 1 MB at 32 kbps; Safari may record AAC at up to about 2 MB
 
 /** Upload one spoken answer the moment the contributor taps done. Re-recording replaces the previous take. */
 export async function POST(req: Request, ctx: RouteContext<"/api/c/[cid]/answers">) {
@@ -48,7 +48,7 @@ export async function POST(req: Request, ctx: RouteContext<"/api/c/[cid]/answers
   // Typed answers cost nothing and stay open.
   const capped = "We've had a lot of recordings today. Please type this answer instead.";
   if (!(await allowKey(`answers:${project.id}`, 150, 86_400))) return NextResponse.json({ error: capped }, { status: 429 });
-  if (!(await allowKey("answers:all", 3000, 86_400))) return NextResponse.json({ error: capped }, { status: 429 });
+  if (!(await allowKey("answers:all", 1500, 86_400))) return NextResponse.json({ error: capped }, { status: 429 });
 
   // Only audio from the browser's recorder. The type is the browser's claim, so we keep just the base type.
   const mime = (audio.type || "audio/webm").split(";")[0].trim().toLowerCase();

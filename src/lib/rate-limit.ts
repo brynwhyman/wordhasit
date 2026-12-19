@@ -1,6 +1,6 @@
 import "server-only";
 import { headers } from "next/headers";
-import { lt, sql } from "drizzle-orm";
+import { eq, lt, sql } from "drizzle-orm";
 import { getDb, schema } from "./db";
 import { sha256 } from "./ids";
 
@@ -48,6 +48,50 @@ export async function countHit(key: string, limit: number, windowSeconds: number
     })
     .returning({ count: schema.rateLimits.count });
   return (row?.count ?? 1) <= limit;
+}
+
+/**
+ * A budget that counts amounts rather than hits, such as seconds of audio.
+ * Adds `amount` and returns whether the total is still within `limit`; if not,
+ * the amount is taken back off. Fails closed: when the budget can't be checked,
+ * the paid work isn't done.
+ */
+export async function reserve(key: string, amount: number, limit: number, windowSeconds: number): Promise<boolean> {
+  try {
+    const db = await getDb();
+    const windowStart = new Date(Math.floor(Date.now() / (windowSeconds * 1000)) * windowSeconds * 1000);
+    const [row] = await db
+      .insert(schema.rateLimits)
+      .values({ key, windowStart, count: amount })
+      .onConflictDoUpdate({
+        target: schema.rateLimits.key,
+        set: {
+          count: sql`case when ${schema.rateLimits.windowStart} = ${windowStart.toISOString()}::timestamptz then ${schema.rateLimits.count} + ${amount} else ${amount} end`,
+          windowStart,
+        },
+      })
+      .returning({ count: schema.rateLimits.count });
+    if ((row?.count ?? amount) <= limit) return true;
+    await release(key, amount);
+    return false;
+  } catch (err) {
+    console.error("[budget] failed, refusing the paid work", err);
+    return false;
+  }
+}
+
+/** Give back part of a reservation, never taking the total below zero. */
+export async function release(key: string, amount: number): Promise<void> {
+  if (amount <= 0) return;
+  try {
+    const db = await getDb();
+    await db
+      .update(schema.rateLimits)
+      .set({ count: sql`greatest(${schema.rateLimits.count} - ${amount}, 0)` })
+      .where(eq(schema.rateLimits.key, key));
+  } catch (err) {
+    console.error("[budget] release failed", err);
+  }
 }
 
 /** Clear finished windows so the table stays small. Called from the daily cron. */

@@ -5,6 +5,7 @@ import type { Project } from "./db/schema";
 import { storage } from "./storage";
 import { transcriber } from "./transcribe";
 import { tidyTranscript } from "./writing/speech";
+import { release, reserve } from "./rate-limit";
 import { possessive, questionsFor, ROLE_LABEL } from "./copy";
 import { daysUntil, formatWeddingDate } from "./dates";
 
@@ -54,6 +55,14 @@ export function contributorView(project: Project) {
   };
 }
 
+/** Seconds of audio the site will send for transcription in one day: about $13 at Deepgram's rate. */
+const AUDIO_SECONDS_PER_DAY = 3000 * 60;
+const AUDIO_BUDGET_KEY = "budget:audio-seconds";
+/** Opus can go as low as 6 kbps, which is 750 bytes a second; nothing real is smaller. */
+const WORST_BYTES_PER_SECOND = 750;
+/** The recorder stops at 4 minutes; allow a little over for timing slack. */
+const MAX_AUDIO_SECONDS = 300;
+
 /** Transcribe and tidy one answer. Runs after the upload response has been sent. */
 export async function processAnswer(answerId: string): Promise<void> {
   const db = await getDb();
@@ -62,12 +71,29 @@ export async function processAnswer(answerId: string): Promise<void> {
   try {
     const file = await storage().get(answer.audioKey);
     if (!file) throw new Error("audio missing");
-    const raw = await transcriber().transcribe(file.body, answer.audioMime ?? file.contentType);
-    if (raw === null) {
-      // No transcription available: ask the contributor to type this one on the review screen.
+    // Transcription is charged by the minute. Before sending the file, reserve
+    // the longest it could be (its size at a very low bitrate) against a daily
+    // budget for the whole site, then give back what it didn't use. That keeps
+    // the day's spend bounded even if many large files arrive at once.
+    const reserved = Math.ceil(file.body.length / WORST_BYTES_PER_SECOND);
+    if (!(await reserve(AUDIO_BUDGET_KEY, reserved, AUDIO_SECONDS_PER_DAY, 86_400))) {
       await db.update(schema.answers).set({ status: "failed", updatedAt: new Date() }).where(eq(schema.answers.id, answerId));
       return;
     }
+    let result: { text: string; seconds: number } | null = null;
+    try {
+      result = await transcriber().transcribe(file.body, answer.audioMime ?? file.contentType);
+    } finally {
+      const used = result ? Math.ceil(result.seconds) : transcriber().name === "none" ? 0 : reserved;
+      await release(AUDIO_BUDGET_KEY, reserved - Math.min(used, reserved));
+    }
+    // No transcription, or far longer than the recorder allows (only a doctored
+    // file gets there): ask the contributor to type this one on the review screen.
+    if (result === null || result.seconds > MAX_AUDIO_SECONDS) {
+      await db.update(schema.answers).set({ status: "failed", updatedAt: new Date() }).where(eq(schema.answers.id, answerId));
+      return;
+    }
+    const raw = result.text;
     const { text } = await tidyTranscript(answer.questionText, raw);
     // Only write if this is still the current recording for the question.
     await db
