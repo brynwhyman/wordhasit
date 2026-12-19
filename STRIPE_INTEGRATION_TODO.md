@@ -11,9 +11,9 @@ There are no placeholder values in the code. The existing Checkout Session call 
 
 | Field | Current value | Notes |
 |-------|---------------|-------|
-| mode | `payment` | Correct: the speech ($39) and keepsake ($29) are one-off payments. |
+| mode | `payment` | Correct: the speech and keepsake are one-off payments. |
 | return_url | `${APP_URL}/projects/{id}/draft?paid=1&session_id={CHECKOUT_SESSION_ID}` (or `/keepsake`) | The page the buyer was paying from. It looks the session up with Stripe and unlocks straight away. |
-| line_items | Inline `price_data` (USD, amount from `PRICES` in [src/lib/copy.ts](src/lib/copy.ts)) | No Stripe Price IDs needed. To change prices, edit `PRICES`. |
+| line_items | Inline `price_data` in the visitor's currency, amount from `PRICE_TABLE` in [src/lib/pricing.ts](src/lib/pricing.ts), `tax_behavior: "inclusive"`, tax code `txcd_10000000` | No Stripe Price IDs needed. To change prices, edit `PRICE_TABLE`. |
 
 ## Configured Parameters
 
@@ -28,13 +28,13 @@ These parameters were configured in Checkout Studio and are already set correctl
 | integration_identifier | `custom_embedded_web_0001` |
 | billing_address_collection | `auto` |
 | phone_number_collection | `{ enabled: false }` |
-| automatic_tax | `{ enabled: false }` |
+| automatic_tax | `{ enabled: true, address_collection_precision: "minimal" }` when `STRIPE_AUTOMATIC_TAX=true`, otherwise `{ enabled: false }` |
 | submit_type | `auto` |
 | payment_method_collection | Not sent, because it only applies to subscriptions and these are one-off payments. |
 
 Kept from the existing call: `customer_email`, `metadata` (project id and product, used by the webhook), `allow_promotion_codes: true`.
 
-Removed from the existing call: `success_url`, `cancel_url` (hosted-page only), and the `STRIPE_AUTOMATIC_TAX` switch that set `automatic_tax` and `billing_address_collection: "required"` (both are now fixed by Checkout Studio). `STRIPE_AUTOMATIC_TAX` no longer does anything.
+Removed from the existing call: `success_url` and `cancel_url` (hosted-page only).
 
 ## Setup
 
@@ -66,8 +66,8 @@ No new files or routes besides this one. Changed:
 
 ## How it works
 
-1. The organiser taps "Unlock the draft for $39" (or the keepsake button).
-2. A server action creates a Checkout Session (`ui_mode: "form"`) and returns its client secret.
+1. The organiser taps "Unlock the draft" with their local price, like £25 (or the keepsake button).
+2. A server action works out the price from the visitor's country, creates a Checkout Session (`ui_mode: "form"`) in that currency and returns its client secret.
 3. The page loads Stripe.js and mounts the embedded form in place of the button.
 4. When the buyer confirms, Stripe takes the payment (handling 3-D Secure if needed) and sends them to `return_url`.
 5. The return page retrieves the session from Stripe and unlocks immediately if it's paid. The webhook does the same independently, so a payment is never lost if the buyer closes the tab.
@@ -95,9 +95,9 @@ Use any future expiry date and any CVC.
 
 ## Next steps
 
-- Prices live in `PRICES` in [src/lib/copy.ts](src/lib/copy.ts). Changing them there changes checkout.
+- Prices live in `PRICE_TABLE` in [src/lib/pricing.ts](src/lib/pricing.ts), one row per currency. Changing them there changes the site and checkout together.
 - Promotion codes created in the Dashboard (Products → Coupons) work at checkout straight away.
-- If you register for VAT or sales tax, set `automatic_tax` back on in Checkout Studio and in [src/lib/payments.ts](src/lib/payments.ts).
+- To collect VAT or sales tax, add your head office address and registrations in the Dashboard (Settings → Tax), then set `STRIPE_AUTOMATIC_TAX=true`. Prices include tax, so customers pay the same either way.
 - Payments, refunds and comps are visible at `/admin`.
 
 ## Resources

@@ -2,7 +2,7 @@
 
 A wedding speaker sends one link to the group chat. Friends leave stories by talking or typing, only the speaker sees them, and the stories become a speech in the speaker's voice.
 
-- Collecting stories is free. The speech is a one-off $39, and the keepsake for the couple is $29.
+- Collecting stories is free. The speech and the keepsake for the couple are one-off payments, priced in the visitor's currency: US$39 and US$29, £25 and £19, €29 and €22, CA$45 and CA$35, A$45 and A$35, NZ$49 and NZ$35. Prices include any VAT or GST.
 - Contributors never make an account. Organisers sign in with a magic link.
 
 ## Run it locally
