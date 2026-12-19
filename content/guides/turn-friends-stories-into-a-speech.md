@@ -16,7 +16,7 @@ steps:
     text: Close on them together, then raise a toast.
 ---
 
-Collecting stories is the hard part, and you've done it. Now you have more material than you can use, written in other people's words. Here's how to turn it into a speech.
+Collecting stories is the hard part, and you've done it. Now you have more material than you can use, written in other people's words. Here's how to turn it into a speech. If you're still collecting, start with the questions to ask for a [maid of honour speech](/guides/questions-to-ask-for-a-maid-of-honour-speech) or a [best man speech](/guides/questions-to-ask-for-a-best-man-speech), and read [why the best stories about them aren't yours](/blog/why-the-best-stories-arent-yours).
 
 ## Pick two or three
 
@@ -41,8 +41,12 @@ Retell each story the way you'd tell it to a friend, but don't add details that 
 3. A turn to the couple: something about them together.
 4. A toast.
 
+Keep the whole thing to [three to five minutes](/guides/how-long-should-a-wedding-speech-be). There's more on each part in [how to write a wedding speech](/guides/how-to-write-a-wedding-speech).
+
 ## A working sample
 
 > Her brother Ravi tells me she used to make him be the audience for her made-up radio show in the kitchen. She has been running the show ever since. Hana met her in halls, when Priya knocked on her door at midnight with a tray of flapjacks because she'd made too many. That's how a lot of us met her, really. She just turns up.
+
+The full version is this [maid of honour speech from a childhood friend](/speeches/maid-of-honour/childhood-friend).
 
 This is exactly what Word Has It does with your stories: it never invents a story, a name or a fact, and where something's missing it leaves you a marked gap to fill in.

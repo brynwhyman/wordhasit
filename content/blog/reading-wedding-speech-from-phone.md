@@ -1,7 +1,7 @@
 ---
 title: Should you read your wedding speech from your phone?
 description: Phone, paper or cue cards? The honest trade-offs of each, and what to do if you're going to use your phone anyway.
-date: 2027-02-23
+date: 2027-03-02
 tags: [on-the-day]
 keyword: reading wedding speech from phone
 status: needs-upgrade

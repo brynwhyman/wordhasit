@@ -28,15 +28,17 @@ Message the group chat rather than each person privately. A single message sets 
 2. Tell me a story that's so Tom.
 3. What would you say to Tom and Ellie now?
 
-The second question does most of the work. It asks for the thing that's characteristic of him, which is what a speech needs.
+The second question does most of the work. It asks for the thing that's characteristic of him, which is what a speech needs. There are more follow-ups in [questions to ask for a best man speech](/guides/questions-to-ask-for-a-best-man-speech).
 
 ## Let them talk
 
-Most people tell a story far better out loud than they write it down. A typed answer might say "he got us lost on the way to Wales once". Spoken, the same person will tell you which motorway, what he said, and how long it took him to admit it. That detail is what makes a room laugh.
+Most people tell a story far better out loud than they write it down. A typed answer might say "he got us lost on the way to Wales once". Spoken, the same person will tell you which motorway, what he said, and how long it took him to admit it. That detail is what makes a room laugh, and it's why [the best stories about him aren't yours](/blog/why-the-best-stories-arent-yours).
 
 ## A message you can copy
 
 > Hey all, I'm giving the best man speech for Tom and I'd love your help. If you've got a story, whether it's funny, sweet or mildly embarrassing, could you add it here? It only takes a couple of minutes, and only I'll see it: [your link]
+
+The free [message writer](/tools/ask-for-stories) will make a version of this for your group.
 
 ## Nudge once, with names
 
@@ -44,4 +46,4 @@ A week later, send one follow-up that names who has already replied. "Jamie and 
 
 ## What to do with what comes back
 
-You'll get more than you can use, which is a good problem. Pick two or three stories that show different sides of him, and keep the rest. They make a lovely gift after the wedding.
+You'll get more than you can use, which is a good problem. Pick two or three stories that show different sides of him, and keep the rest. They make a lovely gift after the wedding. [How to turn friends' stories into a speech](/guides/turn-friends-stories-into-a-speech) covers the choosing, and the [best man speech in a week](/guides/best-man-speech-in-a-week) plan takes you from there to a finished speech.

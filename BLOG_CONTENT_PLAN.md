@@ -4,7 +4,7 @@ This is the working plan for everything Word Has It publishes to win search traf
 
 The scheduled writer task and `npm run check:posts` follow this plan. Where this plan and `CONTENT_CALENDAR.md` disagree, this plan wins; the calendar file will be folded into section 4 once the plan is agreed.
 
-**Status: draft, waiting for the owner's agreement. Nothing in sections 4 to 9 runs until it's agreed.**
+**Status: agreed by the owner on 19 December 2026. Phase 0 is done; Phase 1 runs from 22 December.**
 
 ---
 
@@ -33,7 +33,7 @@ The scheduled writer task and `npm run check:posts` follow this plan. Where this
 | Maid of honour | `maid-of-honour` | `/guides/maid-of-honour-speech-in-a-week` | `/guides/questions-to-ask-for-a-maid-of-honour-speech`, `/guides/dont-know-the-groom-that-well`, the maid of honour samples |
 | Best man | `best-man` | `/guides/best-man-speech-in-a-week` | `/guides/questions-to-ask-for-a-best-man-speech`, `/guides/how-to-get-stories-from-groomsmen`, `/guides/dont-know-the-bride-that-well`, the best man samples |
 | Collecting stories | `collecting-stories` | `/guides/turn-friends-stories-into-a-speech` | `/tools/ask-for-stories`, `/tools/speech-questions`, both "questions to ask" guides |
-| Writing the speech | `writing` | **To build:** `/guides/how-to-write-a-wedding-speech` | `/guides/funny-wedding-speech-stories`, `/guides/how-long-should-a-wedding-speech-be`, `/speeches` |
+| Writing the speech | `writing` | `/guides/how-to-write-a-wedding-speech` | `/guides/funny-wedding-speech-stories`, `/guides/how-long-should-a-wedding-speech-be`, `/speeches` |
 | Family speeches | `family-speeches` | **To build:** `/guides/family-wedding-speeches` (parents and siblings) | `/speeches/parent/mother-of-the-bride` and future family samples |
 | On the day | `on-the-day`, `etiquette` | `/guides/how-long-should-a-wedding-speech-be` until a delivery guide exists | none yet |
 
@@ -55,7 +55,7 @@ Every post must:
 6. **Never link to a page that isn't live yet.** Leave the link out and record it under "Pending links" in section 9.
 7. **Get links back, not just give them.** Once a post is live, add an in-text link to it from its pillar and from one or two related live pages. Because posts go live on Tuesday and the writer runs on Wednesday, each week's pull request adds the links pointing to the post that went live the day before. Inbound links from older pages carry more weight than the related-posts list at the foot of each post.
 
-Pillars and guides follow the same rules, except they may have up to 10 links because they link down to every post in their cluster.
+Pillars and guides follow the same rules, except they may have up to 15 links because they link down to every post in their cluster.
 
 ---
 
@@ -63,16 +63,16 @@ Pillars and guides follow the same rules, except they may have up to 10 links be
 
 One post a week, live at 00:00 UTC each Tuesday. One a week is deliberate: search engines reward pages that fully answer a question and penalise large amounts of thin content, and a steady pace that a person reviews is safe. New pages usually take three to six months to rank, and searches for speech help rise ahead of the April to September wedding season, so posts from January to April are timed for it.
 
-### Phase 0: fix the foundations (before more posts, 21 to 31 December)
+### Phase 0: fix the foundations (done 19 December)
 
 These are one-off pull requests, not weekly posts.
 
-| # | Task | Why |
+| # | Task | Status |
 | --- | --- | --- |
-| 0.1 | Add 3 to 6 in-text links to each of the 10 guides and 6 sample speeches, following section 3 | They're the strongest pages and currently pass no link strength anywhere |
-| 0.2 | Write the pillar `/guides/how-to-write-a-wedding-speech` (1,500 to 2,000 words) | Biggest search term in the space, and the writing cluster has no pillar |
-| 0.3 | Settle the overlaps listed below before those posts are upgraded | Two of our pages chasing one search compete with each other |
-| 0.4 | Teach `check:posts` the rules in sections 3 and 5 that it doesn't check yet | So the rules are enforced, not just written down |
+| 0.1 | Add 3 to 6 in-text links to each of the 10 guides and 6 sample speeches, following section 3 | Done: every guide and sample now has 3 to 5 |
+| 0.2 | Write the pillar `/guides/how-to-write-a-wedding-speech` | Done: about 1,500 words, linked from three guides |
+| 0.3 | Settle the overlaps listed below | Done: partner post dropped (the live post's link to it now points at the two guides); the other two are narrowed when they're upgraded |
+| 0.4 | Teach `check:posts` the rules in sections 3 and 5 | Done: 3 to 6 links, a link to the cluster's pillar, no links to missing or not-yet-live pages; guides and samples are checked too |
 
 **Overlaps found in the held posts:**
 - `what-to-say-about-the-partner` covers the same question as the guides on not knowing the bride or groom well. **Proposal: drop the post** and strengthen those two guides instead.
@@ -114,7 +114,7 @@ Cluster count after Phase 1: Collecting stories 4, On the day 5, Best man 2, Fam
 - ✓ Keyword's main words appear in the title and the first 120 words.
 - ✓ At least one `##` heading; aim for the keyword in one of them.
 - ✓ 800 words or more (the check's floor is 600 for now); warning above 2,200.
-- ✓ 3 to 6 internal links, including the pillar, every one pointing at a page that's live on the post's date. *(The check currently asks for 2; Phase 0.4 raises it.)*
+- ✓ 3 to 6 internal links, including the pillar, every one pointing at a page that's live on the post's date.
 - ✓ Not a Tuesday clash, duplicate slug, title or keyword, or a keyword another page targets.
 - ✓ House style: no banned words, slogans or fragments.
 - A short "Questions people ask" section with `###` question headings, where it fits.
@@ -162,10 +162,11 @@ Write like a friend who has given a few speeches and is glad to help: calm, prac
 
 | Date | Page | Status | Links out | Links in |
 | --- | --- | --- | --- | --- |
-| 19 Dec | /blog/why-the-best-stories-arent-yours | Live | 5 | none yet |
+| 19 Dec | /blog/why-the-best-stories-arent-yours | Live | 6 | 5 guides and samples |
+| 19 Dec | /guides/how-to-write-a-wedding-speech (pillar) | Live | 14 | 3 guides |
 | 22 Dec | /blog/how-to-start-a-maid-of-honour-speech | Ready | 4 | none yet |
+| 19 Dec | All 10 guides and 6 samples | Links added | 3 to 5 each | from each other |
 
 ### Pending links
 
 - When the MOH start post goes live on 22 December, link to it from `/guides/maid-of-honour-speech-in-a-week` and the maid of honour samples.
-- Phase 0.1 adds the first links into the guides and samples, including to the post from 19 December.

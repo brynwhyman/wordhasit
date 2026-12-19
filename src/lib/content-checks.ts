@@ -34,8 +34,57 @@ function bodyText(html: string): string {
   return html.replace(/<pre[\s\S]*?<\/pre>/g, " ").replace(/<[^>]+>/g, " ").replace(/&[a-z#0-9]+;/g, " ").replace(/\s+/g, " ").trim();
 }
 
-function internalLinks(html: string): string[] {
-  return [...html.matchAll(/href="(\/(?:guides|blog|speeches|start|pricing)[^"#?]*)"/g)].map((m) => m[1]);
+/** Every link to one of our own pages, without query or anchor. */
+export function internalLinks(html: string): string[] {
+  return [...html.matchAll(/href="(\/[^"#?]*)"/g)].map((m) => m[1].replace(/\/$/, "") || "/");
+}
+
+/**
+ * Each cluster's pillar page (see BLOG_CONTENT_PLAN.md, section 2). A post's
+ * first tag is its cluster, and it must link up to that pillar.
+ */
+export const PILLARS: Record<string, string> = {
+  "maid-of-honour": "/guides/maid-of-honour-speech-in-a-week",
+  "best-man": "/guides/best-man-speech-in-a-week",
+  "collecting-stories": "/guides/turn-friends-stories-into-a-speech",
+  writing: "/guides/how-to-write-a-wedding-speech",
+  "family-speeches": "/speeches",
+  "on-the-day": "/guides/how-long-should-a-wedding-speech-be",
+  etiquette: "/guides/how-long-should-a-wedding-speech-be",
+};
+
+const FIXED_PAGES = new Set(["/", "/start", "/pricing", "/late", "/guides", "/speeches", "/blog", "/tools/ask-for-stories", "/tools/speech-questions", "/privacy", "/terms"]);
+
+export type Page = { kind: string; doc: Doc };
+
+export function urlOf({ kind, doc }: Page): string {
+  if (kind === "guide") return `/guides/${doc.slug}`;
+  if (kind === "speech") return `/speeches/${doc.speechRole}/${doc.relationship}`;
+  return `/blog/${doc.slug}`;
+}
+
+/**
+ * Links that would be broken on `onDate` (YYYY-MM-DD): pages that don't
+ * exist, and posts that are held or not live yet by then. Never link to a
+ * page before it's live; add the link in a later week instead.
+ */
+export function brokenLinks(html: string, onDate: string, pages: Page[]): string[] {
+  const live = new Map(pages.map((p) => [urlOf(p), p]));
+  const problems: string[] = [];
+  for (const href of new Set(internalLinks(html))) {
+    if (FIXED_PAGES.has(href)) continue;
+    const tag = href.match(/^\/blog\/tag\/([^/]+)$/);
+    if (tag) {
+      if (!(tag[1] in TAGS)) problems.push(`${href} isn't a tag page.`);
+      continue;
+    }
+    const target = live.get(href);
+    if (!target) problems.push(`${href} doesn't exist.`);
+    else if (target.kind === "blog" && (target.doc.held || target.doc.date > onDate)) {
+      problems.push(`${href} isn't live on ${onDate}${target.doc.held ? " (it's held for an upgrade)" : `; it goes live on ${target.doc.date}`}. Leave the link out and add it once that post is live.`);
+    }
+  }
+  return problems;
 }
 
 export type PostReport = { slug: string; errors: string[]; warnings: string[] };
@@ -44,7 +93,7 @@ export type PostReport = { slug: string; errors: string[]; warnings: string[] };
  * Check one post against the rest of the site. `others` is every other page:
  * posts, guides and speech pages.
  */
-export function checkPost(post: Doc, others: { kind: string; doc: Doc }[]): PostReport {
+export function checkPost(post: Doc, others: Page[]): PostReport {
   const errors: string[] = [];
   const warnings: string[] = [];
   const text = bodyText(post.html);
@@ -90,12 +139,32 @@ export function checkPost(post: Doc, others: { kind: string; doc: Doc }[]): Post
   if (post.words < 600) errors.push(`It's ${post.words} words; aim for at least 600 so it fully answers the question.`);
   if (post.words > 2200) warnings.push(`It's ${post.words} words, which is long for this topic.`);
   if (!/<h2/.test(post.html)) errors.push("It has no ## headings to break it up.");
-  const links = internalLinks(post.html);
-  if (links.length < 2) errors.push(`It links to ${links.length} of our own pages; link to at least two relevant guides, posts or speech pages.`);
+  const links = new Set(internalLinks(post.html));
+  if (links.size < 3) errors.push(`It links to ${links.size} of our own pages; link to 3 to 6 relevant guides, posts, sample speeches or tools.`);
+  if (links.size > 6) warnings.push(`It links to ${links.size} of our own pages; 3 to 6 is the aim.`);
+  const pillar = PILLARS[post.tags[0]];
+  if (pillar && !links.has(pillar)) errors.push(`It doesn't link to ${pillar}, the main page for its first tag (${post.tags[0]}).`);
+  for (const p of brokenLinks(post.html, post.date, others)) errors.push(p);
 
   // House style, the same checks the speech drafts get.
   for (const p of styleProblems(text)) errors.push(p);
   if (/\bmate\b|\bpub\b|\bpint\b|\bdrunk\b|\bfootball\b/i.test(text)) errors.push("It mentions drinking, pubs, sport or \"mate\", which the house style rules out.");
 
   return { slug: post.slug, errors, warnings };
+}
+
+/**
+ * Guides and sample speeches are always live, so their links must work today.
+ * Each needs a few links into the rest of the site; pillars can have up to 15
+ * because they link down to every post in their cluster.
+ */
+export function checkEvergreen(page: Page, pages: Page[], today: string): PostReport {
+  const errors: string[] = [];
+  const warnings: string[] = [];
+  const links = new Set(internalLinks(page.doc.html));
+  if (links.size < 3) errors.push(`It links to ${links.size} of our own pages; it needs at least 3.`);
+  if (links.size > 15) warnings.push(`It links to ${links.size} of our own pages; 15 is plenty, even for a pillar.`);
+  if (links.has(urlOf(page))) errors.push("It links to itself.");
+  for (const p of brokenLinks(page.doc.html, today, pages)) errors.push(p);
+  return { slug: urlOf(page), errors, warnings };
 }

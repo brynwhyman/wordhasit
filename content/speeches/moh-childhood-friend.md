@@ -36,3 +36,7 @@ So would you all please stand and raise your glasses. To Priya and Dev, who will
 - Each borrowed story is credited, so the room looks at Ravi, Hana and Sam.
 - The stories show different sides of her: playful, generous, dependable.
 - A single thread, turning up, ties them together and comes back in the toast.
+
+## Writing your own
+
+To write one like this, follow the [maid of honour speech in a week](/guides/maid-of-honour-speech-in-a-week) plan, and use these [questions to ask for a maid of honour speech](/guides/questions-to-ask-for-a-maid-of-honour-speech) to get stories like Ravi's and Hana's. [Why the best stories about her aren't yours](/blog/why-the-best-stories-arent-yours) explains why that matters, and [how to turn friends' stories into a speech](/guides/turn-friends-stories-into-a-speech) covers choosing them and finding the thread.

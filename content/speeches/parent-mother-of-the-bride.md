@@ -33,3 +33,7 @@ So please join me in raising a glass. To Chloe and Tunde, and to many years of y
 - A parent's speech can cover a lifetime in a few well-chosen moments.
 - Friends' stories show the grown-up daughter a parent doesn't always see.
 - A gentle mention of someone who is missing, kept short, adds weight without overwhelming the day.
+
+## Writing your own
+
+A parent's speech can run a little longer than the others, and [how long a wedding speech should be](/guides/how-long-should-a-wedding-speech-be) has the numbers. Grace asked her daughter's friends for stories, and the [questions to ask for a maid of honour speech](/guides/questions-to-ask-for-a-maid-of-honour-speech) work just as well for a parent. [How to turn friends' stories into a speech](/guides/turn-friends-stories-into-a-speech) shows how to fit them around your own memories.

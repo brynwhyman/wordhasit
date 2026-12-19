@@ -20,7 +20,7 @@ If the wedding is a week away and you haven't started, you're not behind. You ju
 
 ## Day 1: ask for stories tonight
 
-Pick the two or three people who know her best from other parts of her life, such as a sibling, a school friend or a colleague. Ask how they met her, for a story that's so her, and what they'd say to the couple now. Ask them to reply by day three.
+Pick the two or three people who know her best from other parts of her life, such as a sibling, a school friend or a colleague. Ask how they met her, for a story that's so her, and what they'd say to the couple now. Ask them to reply by day three. If you want more than three questions, there are follow-ups in [questions to ask for a maid of honour speech](/guides/questions-to-ask-for-a-maid-of-honour-speech).
 
 ## Days 2 and 3: your own material
 
@@ -35,11 +35,11 @@ Follow the shape that works:
 3. Something about her and her partner together.
 4. A toast to them both.
 
-Credit the stories you borrowed: "Her sister Asha tells me that…" is warm and natural.
+Credit the stories you borrowed: "Her sister Asha tells me that…" is warm and natural. [How to turn friends' stories into a speech](/guides/turn-friends-stories-into-a-speech) goes into more detail.
 
 ## Day 5: cut it down
 
-Three to five minutes is the sweet spot, which is about 400 to 650 words. If you're over, drop a whole story rather than squeezing all of them.
+[Three to five minutes](/guides/how-long-should-a-wedding-speech-be) is the sweet spot, which is about 400 to 650 words. If you're over, drop a whole story rather than squeezing all of them.
 
 ## Days 6 and 7: rehearse
 
@@ -48,3 +48,5 @@ Read it aloud at least three times with a timer. If you're going to cry, you'll 
 ## A working sample
 
 > I'm Maya, and I've been Priya's friend since we were eleven, when she lent me her pencil case on the first day of school and then asked for it back at lunch. She's been generous and organised in exactly that order ever since.
+
+Read the whole [maid of honour speech from a childhood friend](/speeches/maid-of-honour/childhood-friend), or the [one from a sister](/speeches/maid-of-honour/sister) if you're family.

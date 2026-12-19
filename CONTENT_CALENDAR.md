@@ -1,5 +1,7 @@
 # Blog calendar
 
+`BLOG_CONTENT_PLAN.md` is the source of truth for clusters, linking rules and the calendar. This file keeps the list of scheduled posts and future topics; where they differ, the plan wins.
+
 One post a week, published on Tuesdays. The blog launched with a single post on 2026-12-19, then one a week, so the site grows at a steady pace rather than in a burst. Posts live in `content/blog/*.md`. A post with a future `date` is written and committed now, then appears on its day without a deploy: blog pages, tag pages, the RSS feed and the sitemap all revalidate hourly.
 
 ## How to add a post
@@ -34,13 +36,13 @@ Every post gets, automatically: its own title and description, canonical URL, Op
 | 2026-12-29 | How to nudge the group chat without being annoying | how to remind friends to send stories | collecting-stories |
 | 2027-01-05 | How to calm your nerves before a wedding speech | wedding speech nerves | on-the-day |
 | 2027-01-12 | How to be funny in a best man speech without being cruel | funny best man speech | best-man, writing |
-| 2027-01-19 | What to say about the partner when you barely know them | what to say about the groom in a maid of honour speech | writing, maid-of-honour, best-man |
+| 2027-01-19 | How to start a best man speech (new, to write) | how to start a best man speech | best-man, writing |
 | 2027-01-26 | What to say in a wedding toast | what to say in a wedding toast | on-the-day, writing |
 | 2027-02-02 | Father of the bride speech: what to include | father of the bride speech | family-speeches, etiquette |
 | 2027-02-09 | How to collect stories without the bride or groom finding out | collect stories for wedding speech secretly | collecting-stories |
 | 2027-02-16 | Who speaks when at a wedding | wedding speech order | etiquette, on-the-day |
-| 2027-02-23 | Should you read your wedding speech from your phone? | reading wedding speech from phone | on-the-day |
-| 2027-03-02 | Sister of the bride speech: ideas that work | sister of the bride speech | family-speeches, maid-of-honour |
+| 2027-02-23 | Sister of the bride speech: ideas that work | sister of the bride speech | family-speeches, maid-of-honour |
+| 2027-03-02 | Should you read your wedding speech from your phone? | reading wedding speech from phone | on-the-day |
 
 ## Next up (to write)
 

@@ -31,3 +31,7 @@ Everyone, please raise your glasses. To James and Nadia.
 - Childhood stories are a sibling's superpower, and one is enough.
 - A friend's story shows who he is now, not just who he was.
 - The ending calls back to the opening, which always feels satisfying.
+
+## Writing your own
+
+If you're writing a best man speech in a hurry, follow the [best man speech in a week](/guides/best-man-speech-in-a-week) plan. Daniel got his best story from a colleague, and these [questions to ask for a best man speech](/guides/questions-to-ask-for-a-best-man-speech) will get you one like it. If you don't know his partner well yet, read [what to do when you don't know the bride that well](/guides/dont-know-the-bride-that-well).
