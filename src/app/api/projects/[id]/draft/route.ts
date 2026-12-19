@@ -51,7 +51,7 @@ export async function POST(req: Request, ctx: RouteContext<"/api/projects/[id]/d
   const draft = await latestDraft(project.id);
   // Each new version costs a model call, so cap them per project per day. Far above what a real person needs.
   const costly = (body.action === "generate" && (!draft || body.fresh)) || body.action === "section" || body.action === "recheck";
-  if (costly && !(await allowKey(`draft:${project.id}`, 40, 86_400))) {
+  if (costly && !(await allowKey(`draft:${project.id}`, 15, 86_400))) {
     return NextResponse.json({ error: "You've asked for a lot of new versions today. Edit this one by hand, or try again tomorrow." }, { status: 429 });
   }
 

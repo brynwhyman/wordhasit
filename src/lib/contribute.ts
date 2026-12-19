@@ -55,8 +55,8 @@ export function contributorView(project: Project) {
   };
 }
 
-/** Seconds of audio the site will send for transcription in one day: about $13 at Deepgram's rate. */
-const AUDIO_SECONDS_PER_DAY = 3000 * 60;
+/** Seconds of audio the site will send for transcription in one day: about $2 at Deepgram's rate. */
+const AUDIO_SECONDS_PER_DAY = 400 * 60;
 const AUDIO_BUDGET_KEY = "budget:audio-seconds";
 /** Opus can go as low as 6 kbps, which is 750 bytes a second; nothing real is smaller. */
 const WORST_BYTES_PER_SECOND = 750;
