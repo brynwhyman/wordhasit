@@ -1,4 +1,4 @@
-import { allow } from "@/lib/rate-limit";
+import { allow, allowKey } from "@/lib/rate-limit";
 import { NextResponse, after } from "next/server";
 import { and, eq } from "drizzle-orm";
 import { schema } from "@/lib/db";
@@ -42,6 +42,13 @@ export async function POST(req: Request, ctx: RouteContext<"/api/c/[cid]/answers
   const question = questionsFor(project.role, project.honoreeName, project.partnerName).find((q) => q.key === questionKey);
   if (!question || !(audio instanceof Blob)) return NextResponse.json({ error: "bad request" }, { status: 400 });
   if (audio.size === 0 || audio.size > MAX_BYTES) return NextResponse.json({ error: "That recording is too long or empty." }, { status: 413 });
+
+  // Each recording costs money to transcribe and tidy, so cap them per link and
+  // across the whole site per day, whatever IP addresses the requests come from.
+  // Typed answers cost nothing and stay open.
+  const capped = "We've had a lot of recordings today. Please type this answer instead.";
+  if (!(await allowKey(`answers:${project.id}`, 150, 86_400))) return NextResponse.json({ error: capped }, { status: 429 });
+  if (!(await allowKey("answers:all", 3000, 86_400))) return NextResponse.json({ error: capped }, { status: 429 });
 
   // Only audio from the browser's recorder. The type is the browser's claim, so we keep just the base type.
   const mime = (audio.type || "audio/webm").split(";")[0].trim().toLowerCase();

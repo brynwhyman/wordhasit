@@ -204,6 +204,12 @@ export function ContributorFlow(props: ContributorViewProps) {
     for (let attempt = 0; attempt < 3; attempt++) {
       try {
         const res = await fetch(`/api/c/${contribution}/answers`, { method: "POST", body: form });
+        if (res.status === 429 || res.status === 413 || res.status === 415) {
+          // Refused, so retrying won't help. Ask for this answer in writing instead.
+          setAnswerMode((m) => ({ ...m, [key]: "type" }));
+          setAnswered((s) => ({ ...s, [key]: "typed" }));
+          return;
+        }
         if (!res.ok) throw new Error(String(res.status));
         delete failedBlobs.current[key];
         setAnswered((s) => ({ ...s, [key]: "uploaded" }));
@@ -481,7 +487,7 @@ export function ContributorFlow(props: ContributorViewProps) {
               const sv: ServerAnswer | undefined = server[x.key];
               const typed = modeFor(x.key) === "type" || (!sv && !!(texts[x.key] ?? "").trim());
               const status: string = typed
-                ? (texts[x.key] ?? "").trim() ? "typed" : "none"
+                ? (texts[x.key] ?? "").trim() || up === "typed" ? "typed" : "none"
                 : up === "uploading" ? "uploading" : up === "upload-failed" ? "upload-failed" : sv?.status ?? (up === "skipped" || !up ? "none" : "processing");
               const exact = sv?.exact?.trim();
               const showExact = status === "ready" && exact && exact !== (texts[x.key] ?? "").trim();
@@ -502,6 +508,7 @@ export function ContributorFlow(props: ContributorViewProps) {
                   ) : (
                     <>
                       {status === "failed" ? <p className="soft" style={{ marginBottom: 6 }}>We couldn&apos;t write this one out, so could you type what you said?</p> : null}
+                      {up === "typed" && !(texts[x.key] ?? "").trim() ? <p className="soft" style={{ marginBottom: 6 }}>We can&apos;t take more recordings today, so could you type what you said?</p> : null}
                       <textarea
                         id={`a-${x.key}`}
                         className="textarea"
