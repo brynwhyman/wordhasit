@@ -35,4 +35,4 @@ Please stand and join me in a toast. To Leila and Marcus.
 
 ## Writing your own
 
-To write your own, follow the [maid of honour speech in a week](/guides/maid-of-honour-speech-in-a-week) plan, and ask her friends these [questions to ask for a maid of honour speech](/guides/questions-to-ask-for-a-maid-of-honour-speech). If you'd like a longer speech built mostly on friends' stories, read the [maid of honour speech from a childhood friend](/speeches/maid-of-honour/childhood-friend).
+To write your own, follow the [maid of honour speech in a week](/guides/maid-of-honour-speech-in-a-week) plan, borrow an opening from [how to start a maid of honour speech](/blog/how-to-start-a-maid-of-honour-speech), and ask her friends these [questions to ask for a maid of honour speech](/guides/questions-to-ask-for-a-maid-of-honour-speech). If you'd like a longer speech built mostly on friends' stories, read the [maid of honour speech from a childhood friend](/speeches/maid-of-honour/childhood-friend).

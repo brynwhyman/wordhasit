@@ -30,7 +30,7 @@ While you wait, write down your own memories as quick bullet points. Think about
 
 Follow the shape that works:
 
-1. Who you are and how you met her.
+1. Who you are and how you met her. If the first line is the hardest part, there are openings to borrow in [how to start a maid of honour speech](/blog/how-to-start-a-maid-of-honour-speech).
 2. Two or three stories, ideally from different people and different sides of her.
 3. Something about her and her partner together.
 4. A toast to them both.

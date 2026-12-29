@@ -42,7 +42,7 @@ The free [message writer](/tools/ask-for-stories) will make a version of this fo
 
 ## Nudge once, with names
 
-A week later, send one follow-up that names who has already replied. "Jamie and Kofi have already sent theirs" works better than "reminder!" because it shows the others that it's happening. One nudge is usually enough. More than two starts to feel like nagging.
+A week later, send one follow-up that names who has already replied. "Jamie and Kofi have already sent theirs" works better than "reminder!" because it shows the others that it's happening. One nudge is usually enough. More than two starts to feel like nagging. There are more messages to copy in [how to nudge the group chat](/blog/how-to-nudge-the-group-chat).
 
 ## What to do with what comes back
 

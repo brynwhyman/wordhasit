@@ -164,9 +164,11 @@ Write like a friend who has given a few speeches and is glad to help: calm, prac
 | --- | --- | --- | --- | --- |
 | 19 Dec | /blog/why-the-best-stories-arent-yours | Live | 6 | 5 guides and samples |
 | 19 Dec | /guides/how-to-write-a-wedding-speech (pillar) | Live | 14 | 3 guides |
-| 22 Dec | /blog/how-to-start-a-maid-of-honour-speech | Ready | 4 | none yet |
+| 22 Dec | /blog/how-to-start-a-maid-of-honour-speech | Live | 4 | maid-of-honour-speech-in-a-week, moh-sister sample, wedding-speech-nerves |
+| 29 Dec | /blog/how-to-nudge-the-group-chat | Upgraded 29 Dec (922 words), live once merged | 4 | turn-friends-stories-into-a-speech, how-to-get-stories-from-groomsmen |
+| 5 Jan | /blog/wedding-speech-nerves | Upgraded 29 Dec (954 words) | 4 | none yet |
 | 19 Dec | All 10 guides and 6 samples | Links added | 3 to 5 each | from each other |
 
 ### Pending links
 
-- When the MOH start post goes live on 22 December, link to it from `/guides/maid-of-honour-speech-in-a-week` and the maid of honour samples.
+- When `wedding-speech-nerves` goes live on 5 January, link to it from `/guides/how-long-should-a-wedding-speech-be` and from `what-to-say-in-a-wedding-toast` when that post is upgraded.

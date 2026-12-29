@@ -16,7 +16,7 @@ steps:
     text: Close on them together, then raise a toast.
 ---
 
-Collecting stories is the hard part, and you've done it. Now you have more material than you can use, written in other people's words. Here's how to turn it into a speech. If you're still collecting, start with the questions to ask for a [maid of honour speech](/guides/questions-to-ask-for-a-maid-of-honour-speech) or a [best man speech](/guides/questions-to-ask-for-a-best-man-speech), and read [why the best stories about them aren't yours](/blog/why-the-best-stories-arent-yours).
+Collecting stories is the hard part, and you've done it. Now you have more material than you can use, written in other people's words. Here's how to turn it into a speech. If you're still collecting, start with the questions to ask for a [maid of honour speech](/guides/questions-to-ask-for-a-maid-of-honour-speech) or a [best man speech](/guides/questions-to-ask-for-a-best-man-speech), and read [why the best stories about them aren't yours](/blog/why-the-best-stories-arent-yours). If people have gone quiet, here's [how to nudge the group chat](/blog/how-to-nudge-the-group-chat) without nagging.
 
 ## Pick two or three
 
