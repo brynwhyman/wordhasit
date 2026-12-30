@@ -87,8 +87,8 @@ These are one-off pull requests, not weekly posts.
 | 22 Dec | Maid of honour | how-to-start-a-maid-of-honour-speech (ready) | maid-of-honour-speech-in-a-week | MOH samples |
 | 29 Dec | Collecting stories | how-to-nudge-the-group-chat | turn-friends-stories-into-a-speech | why-the-best-stories-arent-yours, /tools/ask-for-stories |
 | 5 Jan | On the day | wedding-speech-nerves | how-long-should-a-wedding-speech-be | none live yet |
-| 12 Jan | Best man | funny-best-man-speech-without-being-cruel (narrowed) | best-man-speech-in-a-week | funny-wedding-speech-stories, BM samples |
-| 19 Jan | Best man | **new:** how-to-start-a-best-man-speech | best-man-speech-in-a-week | funny-best-man post, how-to-start-a-maid-of-honour-speech |
+| 12 Jan | Best man | funny-best-man-speech-without-being-cruel (narrowed, upgraded 30 Dec) | best-man-speech-in-a-week | funny-wedding-speech-stories, BM samples |
+| 19 Jan | Best man | **new:** how-to-start-a-best-man-speech (written 30 Dec) | best-man-speech-in-a-week | funny-best-man post, how-to-start-a-maid-of-honour-speech |
 | 26 Jan | On the day | what-to-say-in-a-wedding-toast | how-long-should-a-wedding-speech-be | wedding-speech-nerves |
 | 2 Feb | Family speeches | father-of-the-bride-speech | family pillar once built, else /speeches | mother of the bride sample |
 | 9 Feb | Collecting stories | collect-stories-secretly | turn-friends-stories-into-a-speech | how-to-nudge-the-group-chat |
@@ -167,8 +167,12 @@ Write like a friend who has given a few speeches and is glad to help: calm, prac
 | 22 Dec | /blog/how-to-start-a-maid-of-honour-speech | Live | 4 | maid-of-honour-speech-in-a-week, moh-sister sample, wedding-speech-nerves |
 | 29 Dec | /blog/how-to-nudge-the-group-chat | Upgraded 29 Dec (922 words), live once merged | 4 | turn-friends-stories-into-a-speech, how-to-get-stories-from-groomsmen |
 | 5 Jan | /blog/wedding-speech-nerves | Upgraded 29 Dec (954 words) | 4 | none yet |
+| 12 Jan | /blog/funny-best-man-speech-without-being-cruel | Upgraded 30 Dec (1,053 words) | 4 | how-to-start-a-best-man-speech |
+| 19 Jan | /blog/how-to-start-a-best-man-speech | New 30 Dec (1,004 words) | 5 | none yet |
 | 19 Dec | All 10 guides and 6 samples | Links added | 3 to 5 each | from each other |
 
 ### Pending links
 
+- When `funny-best-man-speech-without-being-cruel` goes live on 12 January, link to it from `/guides/best-man-speech-in-a-week` and `/guides/funny-wedding-speech-stories`.
+- When `how-to-start-a-best-man-speech` goes live on 19 January, link to it from `/guides/best-man-speech-in-a-week` and `/blog/how-to-start-a-maid-of-honour-speech`.
 - When `wedding-speech-nerves` goes live on 5 January, link to it from `/guides/how-long-should-a-wedding-speech-be` and from `what-to-say-in-a-wedding-toast` when that post is upgraded.
