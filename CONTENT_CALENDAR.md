@@ -36,7 +36,7 @@ Every post gets, automatically: its own title and description, canonical URL, Op
 | 2026-12-29 | How to nudge the group chat without being annoying | how to remind friends to send stories | collecting-stories |
 | 2027-01-05 | How to calm your nerves before a wedding speech | wedding speech nerves | on-the-day |
 | 2027-01-12 | How to be funny in a best man speech without being cruel | funny best man speech | best-man, writing |
-| 2027-01-19 | How to start a best man speech (new, to write) | how to start a best man speech | best-man, writing |
+| 2027-01-19 | How to start a best man speech | how to start a best man speech | best-man, writing |
 | 2027-01-26 | What to say in a wedding toast | what to say in a wedding toast | on-the-day, writing |
 | 2027-02-02 | Father of the bride speech: what to include | father of the bride speech | family-speeches, etiquette |
 | 2027-02-09 | How to collect stories without the bride or groom finding out | collect stories for wedding speech secretly | collecting-stories |
